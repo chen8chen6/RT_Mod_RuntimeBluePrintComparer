@@ -3,7 +3,6 @@ using Kingmaker.AreaLogic.Etudes;
 using Kingmaker.Blueprints;
 using Kingmaker.Cheats;
 using Kingmaker.Designers.EventConditionActionSystem.Events;
-using Kingmaker.UnitLogic.FactLogic;
 
 namespace RuntimeBlueprintComparer
 {

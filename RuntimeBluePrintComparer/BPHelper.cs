@@ -12,7 +12,8 @@ namespace RuntimeBlueprintComparer
             //CntByType(ref bps);
             //new PrintAllAH().Print(ref bps);
             //new PrintAllFlags().Print(ref bps);
-            new PrintAllEtudes().Print(ref bps);    //TODO: 不需要传入bps
+            //new PrintAllEtudes().Print(ref bps);    //TODO: 不需要传入bps
+            //new PrintAllScriptZones().Print(ref bps);
 
         }
 
