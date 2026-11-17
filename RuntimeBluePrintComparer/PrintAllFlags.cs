@@ -40,13 +40,7 @@ namespace RuntimeBlueprintComparer
             if (null == flag) return;
 
             var md = new FlagModel(flag);
-            int nameLen = md.AssetName.Length;
-            string paddpedName = md.AssetName.PadRight(64);
-            if (32 < nameLen && nameLen <= 48)
-                paddpedName = paddpedName.Substring(0, 48);
-            else if (nameLen <= 32)
-                paddpedName = paddpedName.Substring(0, 32);
-            string desc = $"{paddpedName}: {md.StrIsLocked()} = {md.Val,-4}: {md.Guid}";
+            string desc = $"{PadStr(md.AssetName)}: {md.StrIsLocked()} = {md.Val,-4}: {md.Guid}";
 
             Logger.Trace(desc);
         }
@@ -78,7 +72,7 @@ namespace RuntimeBlueprintComparer
                     continue;
 
                 //print diff
-                string diffDesc = $"{after.AssetName,64}:";
+                string diffDesc = $"{PadStr(after.AssetName)}:";
                 if (before.IsLocked != after.IsLocked)
                     diffDesc += $" {before.StrIsLocked()} -> {after.StrIsLocked()}";
                 if (before.Val != after.Val)
@@ -104,7 +98,7 @@ namespace RuntimeBlueprintComparer
             return cache;
         }
 
-        struct FlagModel
+        private struct FlagModel
         {
             public string AssetName = null;
             public string Guid = null;

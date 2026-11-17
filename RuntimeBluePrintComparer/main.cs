@@ -9,7 +9,8 @@ namespace RuntimeBlueprintComparer
     {
         public static bool Enabled;
 
-        private static PrintAllFlags flagPrinter = null;
+        private static PrintAllFlags flagPrinter;
+        private static PrintAllEtudes etudePrinter;
 
         static bool Load(UnityModManager.ModEntry modEntry)
         {
@@ -19,6 +20,7 @@ namespace RuntimeBlueprintComparer
 
             Logger.SetLogger(modEntry.Logger);
             flagPrinter = new PrintAllFlags();
+            etudePrinter = new PrintAllEtudes();
 
             var harmony = new Harmony(modEntry.Info.Id);
             harmony.PatchAll(Assembly.GetExecutingAssembly());
@@ -41,11 +43,13 @@ namespace RuntimeBlueprintComparer
                 //OnGui() called every a few millseconds, if a button is pressed, Button() return true;
                 //On Pressed
                 flagPrinter.CacheFlags();
+                etudePrinter.CacheEtudes();
             }
 
             if (GUILayout.Button("Print Diff", GUI.skin.button, [GUILayout.ExpandWidth(false)]))
             {
                 flagPrinter.PrintDiff();
+                etudePrinter.PrintDiff();
             }
 
             GUILayout.EndHorizontal();

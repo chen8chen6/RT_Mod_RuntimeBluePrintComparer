@@ -14,37 +14,35 @@ namespace RuntimeBlueprintComparer
         protected static string m_indent = "";
         protected static void IncreseIndent() { m_indent += "".PadLeft(2); }
         protected static void DecreseIndent() { m_indent = m_indent.Substring(0, m_indent.Length - 2); }
-    }
 
-    internal class PrintAllAH : Printer
-    {
-        public override void Print(ref BlueprintList bps)
+        protected static string UnprocessedText(ref LocalizedString lcStr)
         {
-            Logger.Trace("---------  PrintAllAH  ---------");
-            Type ahType = typeof(ActionsHolder);
-            foreach (var bp in bps.Entries)
-            {
-                if (ahType != bp.Type)
-                    continue;
-                var ah = ResourcesLibrary.TryGetBlueprint<ActionsHolder>(bp.Guid);
-                PrintAH(ref ah);
-            }
+            if (null == lcStr) return "Null LocalizedString";
+            if (string.IsNullOrEmpty(lcStr.m_Key)) return "Invalid LocalizedString Key";
+
+            lcStr.LoadImpl(out string txt);     //return "[unknown key: " + key + "]" when failed
+            return txt.Replace("\n", "\\n");
         }
 
-        private static void PrintAH(ref ActionsHolder ah)
+        protected static string PadStr(string str)
         {
-            if (null == ah) return;
+            string txt = str.PadRight(64);
+            if (str.Length <= 32)
+                txt = txt.Substring(0, 32);
+            else if (32 < str.Length && str.Length <= 48)
+                txt = txt.Substring(0, 48);
 
-            string title =
-                $"----------  {ah.AssetName}  ----------{EndLine}"
-                + $"Guid: {ah.AssetGuid}{EndLine}";
-
-            string usage = ah.HasActions ? Desc.ActionListDesc(ref ah.Actions) : "No actions";
-
-            Logger.Trace(title + usage);
+            return txt;
         }
 
-        private class Desc
+        protected static string ShortenType(Type t)
+        {
+            string res = t.ToString();
+            int idxLastComma = res.LastIndexOf('.');
+            return -1 == idxLastComma ? res : res.Substring(idxLastComma + 1);
+        }
+
+        protected class Desc
         {
             public class KM_GameAction
             {
@@ -220,13 +218,34 @@ namespace RuntimeBlueprintComparer
             }
         }
 
-        private static string UnprocessedText(ref LocalizedString lcStr)
-        {
-            if (null == lcStr) return "Null LocalizedString";
-            if (string.IsNullOrEmpty(lcStr.m_Key)) return "Invalid LocalizedString Key";
+    }
 
-            lcStr.LoadImpl(out string txt);     //return "[unknown key: " + key + "]" when failed
-            return txt.Replace("\n", "\\n");
+    internal class PrintAllAH : Printer
+    {
+        public override void Print(ref BlueprintList bps)
+        {
+            Logger.Trace("---------  PrintAllAH  ---------");
+            Type ahType = typeof(ActionsHolder);
+            foreach (var bp in bps.Entries)
+            {
+                if (ahType != bp.Type)
+                    continue;
+                var ah = ResourcesLibrary.TryGetBlueprint<ActionsHolder>(bp.Guid);
+                PrintAH(ref ah);
+            }
+        }
+
+        private static void PrintAH(ref ActionsHolder ah)
+        {
+            if (null == ah) return;
+
+            string title =
+                $"----------  {ah.AssetName}  ----------{EndLine}"
+                + $"Guid: {ah.AssetGuid}{EndLine}";
+
+            string usage = ah.HasActions ? Desc.ActionListDesc(ref ah.Actions) : "No actions";
+
+            Logger.Trace(title + usage);
         }
     }
 }
