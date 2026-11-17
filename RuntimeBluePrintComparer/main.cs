@@ -8,10 +8,16 @@ namespace RuntimeBlueprintComparer
     {
         public static bool Enabled;
 
+        private static PrintAllFlags flagPrinter = null;
+
         static bool Load(UnityModManager.ModEntry modEntry)
         {
             modEntry.OnToggle = OnToggle;
+            modEntry.OnGUI = OnGUI;
+            modEntry.OnSaveGUI = OnSaveGUI;
+
             Logger.SetLogger(modEntry.Logger);
+            flagPrinter = new PrintAllFlags();
 
             var harmony = new Harmony(modEntry.Info.Id);
             harmony.PatchAll(Assembly.GetExecutingAssembly());
@@ -23,6 +29,19 @@ namespace RuntimeBlueprintComparer
         {
             Enabled = value;
             return true;
+        }
+
+        static void OnGUI(UnityModManager.ModEntry modEntry)
+        {
+            Logger.Trace("----- OnGui -----");
+
+        }
+
+        static void OnSaveGUI(UnityModManager.ModEntry modEntry)
+        {
+            Logger.Trace("----- OnSaveGUI -----");
+            flagPrinter.PrintDiff();
+            flagPrinter.CacheFlags();
         }
     }
 }

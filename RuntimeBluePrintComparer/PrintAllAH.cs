@@ -7,9 +7,18 @@ using Kingmaker.Localization;
 
 namespace RuntimeBlueprintComparer
 {
-    internal class PrintAllAH
+    internal abstract class Printer
     {
-        public static void Print(ref BlueprintList bps)
+        public abstract void Print(ref BlueprintList bps);
+        protected const string EndLine = "\n";
+        protected static string m_indent = "";
+        protected static void IncreseIndent() { m_indent += "".PadLeft(2); }
+        protected static void DecreseIndent() { m_indent = m_indent.Substring(0, m_indent.Length - 2); }
+    }
+
+    internal class PrintAllAH : Printer
+    {
+        public override void Print(ref BlueprintList bps)
         {
             Logger.Trace("---------  PrintAllAH  ---------");
             Type ahType = typeof(ActionsHolder);
@@ -34,11 +43,6 @@ namespace RuntimeBlueprintComparer
 
             Logger.Trace(title + usage);
         }
-
-        private const string EndLine = "\n";
-        private static string m_indent = "";
-        private static void IncreseIndent() { m_indent += "".PadLeft(2); }
-        private static void DecreseIndent() { m_indent = m_indent.Substring(0, m_indent.Length - 2); }
 
         private class Desc
         {
@@ -132,7 +136,17 @@ namespace RuntimeBlueprintComparer
                     if (null == showMsgBox) return "Null ShowMessageBox";
 
                     var msgTxt = showMsgBox.Text;
-                    return $"{showMsgBox.GetCaption()} \"{UnprocessedText(ref msgTxt)}\"";
+                    var desc = $"{showMsgBox.GetCaption()} \"{UnprocessedText(ref msgTxt)}\"";
+
+                    var ActOnClose = showMsgBox.OnClose;
+                    if (null != ActOnClose && ActOnClose.HasActions)
+                    {
+                        IncreseIndent();
+                        desc += $"{EndLine}{m_indent}OnClose:{EndLine}{ActionListDesc(ref ActOnClose)}";
+                        DecreseIndent();
+                    }
+
+                    return desc;
                 }
             }
             public class KM_Condition
@@ -212,7 +226,7 @@ namespace RuntimeBlueprintComparer
             if (string.IsNullOrEmpty(lcStr.m_Key)) return "Invalid LocalizedString Key";
 
             lcStr.LoadImpl(out string txt);     //return "[unknown key: " + key + "]" when failed
-            return txt;
+            return txt.Replace("\n", "\\n");
         }
     }
 }

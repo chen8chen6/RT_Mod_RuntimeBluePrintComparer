@@ -10,7 +10,8 @@ namespace RuntimeBlueprintComparer
             Logger.Trace($"Bp num: {bps.Entries.Count}");
 
             //CntByType(ref bps);
-            PrintAllAH.Print(ref bps);
+            //new PrintAllAH().Print(ref bps);
+            new PrintAllFlags().Print(ref bps);
 
         }
 
