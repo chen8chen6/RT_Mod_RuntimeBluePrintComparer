@@ -22,23 +22,31 @@ namespace RuntimeBlueprintComparer
 
         public void CacheFlags()
         {
+            Logger.Trace("---------  CacheFlags  ---------");
             var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
             CacheFlags(ref bps);
         }
 
         public void PrintDiff()
         {
+            Logger.Trace("---------  PrintDiff  ---------");
             var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
             PrintDiff(ref bps);
         }
 
-        //Example: InsaneAcolyte_Confession: ( Locked ) = 0       : 4d4611c4317449ff9d3f5c8d22fbccf3
+        //Example: DontTouchThisAchievement_Flag: ( Locked ) = 0       : a8f6441c52b546ad9b2600aeae9aa8a5
         private static void PrintFlag(BlueprintUnlockableFlag flag)
         {
             if (null == flag) return;
 
             var md = new FlagModel(flag);
-            string desc = $"{md.AssetName,64}: {md.StrIsLocked()} = {md.Val,-8}: {md.Guid}";
+            int nameLen = md.AssetName.Length;
+            string paddpedName = md.AssetName.PadRight(64);
+            if (32 < nameLen && nameLen <= 48)
+                paddpedName = paddpedName.Substring(0, 48);
+            else if (nameLen <= 32)
+                paddpedName = paddpedName.Substring(0, 32);
+            string desc = $"{paddpedName}: {md.StrIsLocked()} = {md.Val,-4}: {md.Guid}";
 
             Logger.Trace(desc);
         }

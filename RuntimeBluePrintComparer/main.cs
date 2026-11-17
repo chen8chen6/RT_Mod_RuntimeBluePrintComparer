@@ -1,5 +1,6 @@
 ﻿using HarmonyLib;
 using System.Reflection;
+using UnityEngine;
 using UnityModManagerNet;
 
 namespace RuntimeBlueprintComparer
@@ -33,15 +34,28 @@ namespace RuntimeBlueprintComparer
 
         static void OnGUI(UnityModManager.ModEntry modEntry)
         {
-            Logger.Trace("----- OnGui -----");
+            GUILayout.BeginHorizontal();
 
+            if (GUILayout.Button("Cache Flags", GUI.skin.button, [GUILayout.ExpandWidth(false)]))
+            {
+                //OnGui() called every a few millseconds, if a button is pressed, Button() return true;
+                //On Pressed
+                flagPrinter.CacheFlags();
+            }
+
+            if (GUILayout.Button("Print Diff", GUI.skin.button, [GUILayout.ExpandWidth(false)]))
+            {
+                flagPrinter.PrintDiff();
+            }
+
+            GUILayout.EndHorizontal();
         }
 
         static void OnSaveGUI(UnityModManager.ModEntry modEntry)
         {
             Logger.Trace("----- OnSaveGUI -----");
-            flagPrinter.PrintDiff();
-            flagPrinter.CacheFlags();
+            //flagPrinter.PrintDiff();
+            //flagPrinter.CacheFlags();
         }
     }
 }
