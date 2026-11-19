@@ -1,9 +1,9 @@
 ﻿using Kingmaker.Blueprints;
 using Kingmaker.Cheats;
 
-namespace RuntimeBlueprintComparer
+namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class PrintAllFlags : Printer
+    internal class FlagCollector : AbstractCollector
     {
         public override void Print(ref BlueprintList bps)
         {
@@ -27,11 +27,11 @@ namespace RuntimeBlueprintComparer
             CacheFlags(ref bps);
         }
 
-        public void PrintDiff()
+        public string PrintDiff()
         {
-            Logger.Trace("---------  PrintDiff  ---------");
+            Logger.Trace("---------  Diff Flags  ---------");
             var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
-            PrintDiff(ref bps);
+            return PrintDiff(ref bps);
         }
 
         //Example: DontTouchThisAchievement_Flag: ( Locked ) = 0       : a8f6441c52b546ad9b2600aeae9aa8a5
@@ -40,7 +40,7 @@ namespace RuntimeBlueprintComparer
             if (null == flag) return;
 
             var md = new FlagModel(flag);
-            string desc = $"{PadStr(md.AssetName)}: {md.StrIsLocked()} = {md.Val,-4}: {md.Guid}";
+            string desc = $"{PadStr(md.AssetName)}: {md.StrLockSt()} = {md.Val,-4}: {md.Guid}";
 
             Logger.Trace(desc);
         }
@@ -50,10 +50,12 @@ namespace RuntimeBlueprintComparer
             m_cache = Snapshot(ref bps);
         }
 
-        private void PrintDiff(ref BlueprintList bps)
+        private string PrintDiff(ref BlueprintList bps)
         {
-            if (null == m_cache) return;
+            if (null == m_cache)
+                return "Please Cache flags before comparing them";
 
+            string res = "";
             var cache = Snapshot(ref bps);
             foreach (var kv in cache)
             {
@@ -72,14 +74,20 @@ namespace RuntimeBlueprintComparer
                     continue;
 
                 //print diff
-                string diffDesc = $"{PadStr(after.AssetName)}:";
-                if (before.IsLocked != after.IsLocked)
-                    diffDesc += $" {before.StrIsLocked()} -> {after.StrIsLocked()}";
-                if (before.Val != after.Val)
-                    diffDesc += $" {before.Val} -> {after.Val}";
+                string strName = PadStr(after.AssetName);
 
-                Logger.Trace(diffDesc);
+                string? strLockChanged = (before.IsLocked != after.IsLocked)
+                    ? $" {before.StrLockSt()} -> {after.StrLockSt()}"
+                    : null;
+
+                string? strValChanged = (before.Val != after.Val)
+                    ? $" {before.Val} -> {after.Val}"
+                    : null;
+
+                res += $"{EndLine}{guid}  {strName}: {strLockChanged} {strValChanged}";
+                //Logger.Trace(diffDesc);
             }
+            return string.IsNullOrEmpty(res) ? "No flag changed since last cached" : res;
         }
 
         private static Dictionary<string, FlagModel> Snapshot(ref BlueprintList bps)
@@ -100,9 +108,9 @@ namespace RuntimeBlueprintComparer
 
         private struct FlagModel
         {
-            public string AssetName = null;
-            public string Guid = null;
-            public bool IsLocked = false;
+            public string AssetName;
+            public string Guid;
+            public bool IsLocked;
             public int Val = int.MaxValue;
 
             public FlagModel(BlueprintUnlockableFlag flag)
@@ -113,7 +121,7 @@ namespace RuntimeBlueprintComparer
                 Val = flag.Value;
             }
 
-            public string StrIsLocked()
+            public string StrLockSt()
             {
                 return IsLocked ? "( Locked )" : "(Unlocked)";
             }

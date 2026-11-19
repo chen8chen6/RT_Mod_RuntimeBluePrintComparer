@@ -4,9 +4,9 @@ using Kingmaker.Blueprints;
 using Kingmaker.Cheats;
 using Kingmaker.Designers.EventConditionActionSystem.Events;
 
-namespace RuntimeBlueprintComparer
+namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class PrintAllEtudes : Printer
+    internal class EtudeCollector : AbstractCollector
     {
         public override void Print(ref BlueprintList bps)
         {
@@ -30,13 +30,15 @@ namespace RuntimeBlueprintComparer
             m_cache = Snapshot(ref bps);
         }
 
-        public void PrintDiff()
+        public string PrintDiff()
         {
-            Logger.Trace("---------  PrintDiff  ---------");
-            if (null == m_cache) return;
+            Logger.Trace("---------  Diff etudes  ---------");
+            if (null == m_cache)
+                return "Please Cache etudes before comparing them";
 
             var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
             var cache = Snapshot(ref bps);
+            string res = "";
             foreach (var kv in cache)
             {
                 string guid = kv.Key;
@@ -53,9 +55,10 @@ namespace RuntimeBlueprintComparer
                     continue;
 
                 //print diff
-                string diffDesc = $"{PadStr(after.AssetName)}: ({before.StrUsage()}) -> ({after.StrUsage()})";
-                Logger.Trace(diffDesc);
+                res += $"{EndLine}{guid}  {PadStr(after.AssetName)}: ({before.StrUsage()}) -> ({after.StrUsage()})";
+                //Logger.Trace(diffDesc);
             }
+            return string.IsNullOrEmpty(res) ? "No etude changed since last cached" : res;
         }
 
         private static void PrintEtude(BlueprintEtude etude)

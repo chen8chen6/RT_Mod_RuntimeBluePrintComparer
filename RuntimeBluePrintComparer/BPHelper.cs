@@ -6,6 +6,7 @@ namespace RuntimeBlueprintComparer
     {
         public static void Statistic()
         {
+            return;
             BlueprintList bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
             Logger.Trace($"Bp num: {bps.Entries.Count}");
 

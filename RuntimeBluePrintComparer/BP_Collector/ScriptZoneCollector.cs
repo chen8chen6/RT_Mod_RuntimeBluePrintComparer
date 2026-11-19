@@ -2,9 +2,9 @@
 using Kingmaker.Blueprints.Area;
 using Kingmaker.Cheats;
 
-namespace RuntimeBlueprintComparer
+namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class PrintAllScriptZones : Printer
+    internal class ScriptZoneCollector : AbstractCollector
     {
         public override void Print(ref BlueprintList bps)
         {

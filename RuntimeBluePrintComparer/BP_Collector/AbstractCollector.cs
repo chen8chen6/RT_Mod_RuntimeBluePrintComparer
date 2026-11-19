@@ -1,13 +1,12 @@
-﻿using Kingmaker.Blueprints;
-using Kingmaker.Cheats;
+﻿using Kingmaker.Cheats;
 using Kingmaker.Designers.EventConditionActionSystem.Actions;
 using Kingmaker.Designers.EventConditionActionSystem.Conditions;
 using Kingmaker.ElementsSystem;
 using Kingmaker.Localization;
 
-namespace RuntimeBlueprintComparer
+namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal abstract class Printer
+    internal abstract class AbstractCollector
     {
         public abstract void Print(ref BlueprintList bps);
         protected const string EndLine = "\n";
@@ -15,7 +14,7 @@ namespace RuntimeBlueprintComparer
         protected static void IncreseIndent() { m_indent += "".PadLeft(2); }
         protected static void DecreseIndent() { m_indent = m_indent.Substring(0, m_indent.Length - 2); }
 
-        protected static string UnprocessedText(ref LocalizedString lcStr)
+        protected static string GetRawText(ref LocalizedString lcStr)
         {
             if (null == lcStr) return "Null LocalizedString";
             if (string.IsNullOrEmpty(lcStr.m_Key)) return "Invalid LocalizedString Key";
@@ -118,7 +117,7 @@ namespace RuntimeBlueprintComparer
 
                     //Call GetText() will cause null exception, since {name} can not be processed before savedata loaded.
                     var barkTxt = showBark.WhatToBark;
-                    return $"{showBark.GetCaption()} with \"{UnprocessedText(ref barkTxt)}\"";
+                    return $"{showBark.GetCaption()} with \"{GetRawText(ref barkTxt)}\"";
                 }
 
                 private static string RunActionHolderDesc(ref RunActionHolder runAh)
@@ -134,7 +133,7 @@ namespace RuntimeBlueprintComparer
                     if (null == showMsgBox) return "Null ShowMessageBox";
 
                     var msgTxt = showMsgBox.Text;
-                    var desc = $"{showMsgBox.GetCaption()} \"{UnprocessedText(ref msgTxt)}\"";
+                    var desc = $"{showMsgBox.GetCaption()} \"{GetRawText(ref msgTxt)}\"";
 
                     var ActOnClose = showMsgBox.OnClose;
                     if (null != ActOnClose && ActOnClose.HasActions)
@@ -220,32 +219,4 @@ namespace RuntimeBlueprintComparer
 
     }
 
-    internal class PrintAllAH : Printer
-    {
-        public override void Print(ref BlueprintList bps)
-        {
-            Logger.Trace("---------  PrintAllAH  ---------");
-            Type ahType = typeof(ActionsHolder);
-            foreach (var bp in bps.Entries)
-            {
-                if (ahType != bp.Type)
-                    continue;
-                var ah = ResourcesLibrary.TryGetBlueprint<ActionsHolder>(bp.Guid);
-                PrintAH(ref ah);
-            }
-        }
-
-        private static void PrintAH(ref ActionsHolder ah)
-        {
-            if (null == ah) return;
-
-            string title =
-                $"----------  {ah.AssetName}  ----------{EndLine}"
-                + $"Guid: {ah.AssetGuid}{EndLine}";
-
-            string usage = ah.HasActions ? Desc.ActionListDesc(ref ah.Actions) : "No actions";
-
-            Logger.Trace(title + usage);
-        }
-    }
 }
