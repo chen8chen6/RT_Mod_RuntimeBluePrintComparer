@@ -1,22 +1,10 @@
 using Kingmaker.Cheats;
+using RuntimeBlueprintComparer.BP_Collector;
 
 namespace RuntimeBlueprintComparer
 {
     internal class BPHelper
     {
-        public static void Statistic()
-        {
-            return;
-            BlueprintList bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
-            Logger.Trace($"Bp num: {bps.Entries.Count}");
-
-            //CntByType(ref bps);
-            //new PrintAllAH().Print(ref bps);
-            //new PrintAllFlags().Print(ref bps);
-            //new PrintAllEtudes().Print(ref bps);    //TODO: 不需要传入bps
-            //new PrintAllScriptZones().Print(ref bps);
-
-        }
 
         private static void CntByType(ref BlueprintList bps)
         {
@@ -32,5 +20,34 @@ namespace RuntimeBlueprintComparer
             foreach (var pair in typeCal)
                 Logger.Trace($"{pair.Value}".PadRight(10) + $": {pair.Key}");
         }
+
+        public static void Cache()
+        {
+            var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
+            m_flagCollector.CacheFlags(ref bps);
+            m_etudeCollector.CacheEtudes(ref bps);
+        }
+
+        public static string Diff()
+        {
+            var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
+            return $"\n----- Flag Changed -----{m_flagCollector.Diff(ref bps)}"
+                + $"\n\n----- Etude Changed -----{m_etudeCollector.Diff(ref bps)}";
+        }
+
+        public static void ExportAll()
+        {
+            var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
+            m_flagCollector.Export(ref bps);
+            m_etudeCollector.Export(ref bps);
+            m_ahCollector.Export(ref bps);
+            m_szCollector.Export(ref bps);
+        }
+
+        //BP
+        private static FlagCollector m_flagCollector = new();
+        private static EtudeCollector m_etudeCollector = new();
+        private static ScriptZoneCollector m_szCollector = new();
+        private static ActionsHolderCollector m_ahCollector = new();
     }
 }

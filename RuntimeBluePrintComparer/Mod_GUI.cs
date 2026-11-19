@@ -1,5 +1,5 @@
-﻿using RuntimeBlueprintComparer.BP_Collector;
-using UnityEngine;
+﻿using UnityEngine;
+using System.Diagnostics;
 
 namespace RuntimeBlueprintComparer
 {
@@ -65,7 +65,6 @@ namespace RuntimeBlueprintComparer
             GUILayout.Space(SPACE_WIDTH);
             GUILayout.TextField(GetDspStatus(), [GUILayout.ExpandWidth(true)]);
             GUILayout.EndHorizontal();
-
         }
 
         private static void DrawTxtArea()
@@ -85,26 +84,41 @@ namespace RuntimeBlueprintComparer
         {
             SetDspStatus("Caching");
             //TODO: multiThread
-            flagPrinter.CacheFlags();
-            etudePrinter.CacheEtudes();
+            BPHelper.Cache();
             SetDspStatus("Runtime Blueprints cached. Press \"Compare\" to compare with cache at any time");
         }
 
         private static void On_BtnCompare_Clicked()
         {
             SetDspStatus("Comparison in processing");
-
-            SetDspText($"\n----- Flag Changed -----{flagPrinter.PrintDiff()}\n\n----- Etude Changed -----{etudePrinter.PrintDiff()}");
-
+            SetDspText(BPHelper.Diff());
             SetDspStatus("Comparison finished. Press \"Export result\" to export rusult");
         }
 
-        private static void On_ExportAll_Clicked() { }
-        private static void On_ExportResult_Clicked() { }
+        private static void On_ExportAll_Clicked()
+        {
+            SetDspStatus("Exporting");
+            BPHelper.ExportAll();
+            SetDspStatus($"Exported to path: {Exporter.DIR}");
+        }
+
+        private static void On_ExportResult_Clicked()
+        {
+            SetDspStatus("Exporting");
+            if (!m_exporter.OpenFile())
+                return;
+            m_exporter.Write(m_dspText);
+            m_exporter.CloseFile();
+            SetDspStatus($"Exported to path: {Exporter.DIR}");
+        }
+
         private static void On_OpenDir_Clicked()
         {
-            string path = @"d:\RT\BP statistic";
-            System.Diagnostics.Process.Start("explorer.exe", path);
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = Exporter.DIR,
+                UseShellExecute = true,
+            });
         }
 
         private static void SetDspStatus(string str)
@@ -125,9 +139,8 @@ namespace RuntimeBlueprintComparer
 
         private static string GetDspText()
         {
-            const int RESULT_MAXLEN = 1024 * 2;
             if (!string.IsNullOrEmpty(m_dspText) && m_dspText.Length > RESULT_MAXLEN)
-                return "----- Comparison result over 1024 bytes. Click \"Export Result\" to read whole result\n" + m_dspText.Substring(0, RESULT_MAXLEN);
+                return $"----- Comparison result over {RESULT_MAXLEN} bytes. Click \"Export Result\" to read full report\n" + m_dspText.Substring(0, RESULT_MAXLEN);
             else
                 return m_dspText;
         }
@@ -136,12 +149,11 @@ namespace RuntimeBlueprintComparer
         private const int LABEL_WIDTH = 100;
         private const int SPACE_WIDTH = 10;
         private const int BUTTON_WIDTH = 100;
+        private const int RESULT_MAXLEN = 1024 * 2;
         private static string m_displayStatus = "Ready. Press \"Cache\" to cache runtime blueprints";
         private static string m_dspText = "";
         private static Vector2 m_scollPos;
 
-        //BP
-        private static FlagCollector flagPrinter = new FlagCollector();
-        private static EtudeCollector etudePrinter = new EtudeCollector();
+        private static Exporter m_exporter = new("ComparisonResult.txt");
     }
 }

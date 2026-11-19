@@ -6,26 +6,30 @@ namespace RuntimeBlueprintComparer.BP_Collector
 {
     internal class ScriptZoneCollector : AbstractCollector
     {
-        public override void Print(ref BlueprintList bps)
+        public override void Export(ref BlueprintList bps)
         {
-            Logger.Trace("---------  PrintAllScriptZones  ---------");
-            Type szType = typeof(BlueprintScriptZone);
+            Logger.Trace("---------  ExportAllScriptZones  ---------");
+            if (!m_exporter.OpenFile())
+                return;
 
+            Type szType = typeof(BlueprintScriptZone);
+            m_exporter.Write("=========  ScripeZone List =========");
             foreach (var bp in bps.Entries)
             {
                 if (szType != bp.Type)
                     continue;
 
                 var sz = ResourcesLibrary.TryGetBlueprint<BlueprintScriptZone>(bp.Guid);
-                PrintSZ(sz);
+                ExportSZ(sz);
             }
+            m_exporter.CloseFile();
         }
 
-        private static void PrintSZ(BlueprintScriptZone sz)
+        private void ExportSZ(BlueprintScriptZone sz)
         {
             if (null == sz) return;
 
-            string desc = $"----------  {PadStr(sz.AssetName)}  ----------{EndLine}"
+            string desc = $"{EndLine}{EndLine}----------  {PadStr(sz.AssetName)}  ----------{EndLine}"
                 + $"Guid: {sz.AssetGuid}";
 
             //TriggerConditions
@@ -45,9 +49,10 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 desc += $"{EndLine}{m_indent}ExitActions:{EndLine}{Desc.ActionListDesc(ref onExit)}";
             DecreseIndent();
 
-            Logger.Trace(desc);
-            return;
+            //Export to file
+            m_exporter.Write(desc);
         }
 
+        private Exporter m_exporter = new("ScriptZones.txt");
     }
 }

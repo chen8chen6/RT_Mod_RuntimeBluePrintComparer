@@ -1,6 +1,5 @@
 ﻿using HarmonyLib;
 using System.Reflection;
-using UnityEngine;
 using UnityModManagerNet;
 
 namespace RuntimeBlueprintComparer
@@ -16,6 +15,7 @@ namespace RuntimeBlueprintComparer
             modEntry.OnSaveGUI = OnSaveGUI;
 
             Logger.SetLogger(modEntry.Logger);
+            Exporter.DIR = Path.Combine(modEntry.Path, "Exports/");
 
             var harmony = new Harmony(modEntry.Info.Id);
             harmony.PatchAll(Assembly.GetExecutingAssembly());

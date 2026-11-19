@@ -8,7 +8,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
 {
     internal abstract class AbstractCollector
     {
-        public abstract void Print(ref BlueprintList bps);
+        public abstract void Export(ref BlueprintList bps);
         protected const string EndLine = "\n";
         protected static string m_indent = "";
         protected static void IncreseIndent() { m_indent += "".PadLeft(2); }

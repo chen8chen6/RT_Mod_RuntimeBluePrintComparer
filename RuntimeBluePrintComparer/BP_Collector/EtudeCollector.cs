@@ -8,35 +8,37 @@ namespace RuntimeBlueprintComparer.BP_Collector
 {
     internal class EtudeCollector : AbstractCollector
     {
-        public override void Print(ref BlueprintList bps)
+        public override void Export(ref BlueprintList bps)
         {
-            Logger.Trace("---------  PrintAllEtudes  ---------");
-            Type etudeType = typeof(BlueprintEtude);
+            Logger.Trace("---------  ExportAllEtudes  ---------");
+            if (!m_exporter.OpenFile())
+                return;
 
+            Type etudeType = typeof(BlueprintEtude);
+            m_exporter.Write("=========  Etude List  =========");
             foreach (var bp in bps.Entries)
             {
                 if (etudeType != bp.Type)
                     continue;
 
                 var etude = ResourcesLibrary.TryGetBlueprint<BlueprintEtude>(bp.Guid);
-                PrintEtude(etude);
+                ExportEtude(etude);
             }
+            m_exporter.CloseFile();
         }
 
-        public void CacheEtudes()
+        public void CacheEtudes(ref BlueprintList bps)
         {
-            Logger.Trace("---------  CacheEtudes  ---------");
-            var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
+            Logger.Trace("---------  Cache Etudes  ---------");
             m_cache = Snapshot(ref bps);
         }
 
-        public string PrintDiff()
+        public string Diff(ref BlueprintList bps)
         {
             Logger.Trace("---------  Diff etudes  ---------");
             if (null == m_cache)
                 return "Please Cache etudes before comparing them";
 
-            var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
             var cache = Snapshot(ref bps);
             string res = "";
             foreach (var kv in cache)
@@ -61,12 +63,12 @@ namespace RuntimeBlueprintComparer.BP_Collector
             return string.IsNullOrEmpty(res) ? "No etude changed since last cached" : res;
         }
 
-        private static void PrintEtude(BlueprintEtude etude)
+        private void ExportEtude(BlueprintEtude etude)
         {
             if (null == etude) return;
 
             var md = new EtudeModel(etude);
-            string desc = $"----------  {PadStr(md.AssetName)}: ({md.StrUsage()})  ----------{EndLine}"
+            string desc = $"{EndLine}{EndLine}----------  {PadStr(md.AssetName)}: ({md.StrUsage()})  ----------{EndLine}"
                 + $"Guid: {etude.AssetGuid}";
 
             //print component
@@ -91,7 +93,8 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 }
             }
 
-            Logger.Trace(desc);
+            //Export to file
+            m_exporter.Write(desc);
         }
 
         private static Dictionary<string, EtudeModel> Snapshot(ref BlueprintList bps)
@@ -137,6 +140,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             }
         }
 
+        private Exporter m_exporter = new("Etudes.txt");
         Dictionary<string, EtudeModel> m_cache = null;
     }
 }

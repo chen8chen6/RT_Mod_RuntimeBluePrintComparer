@@ -6,30 +6,40 @@ namespace RuntimeBlueprintComparer.BP_Collector
 {
     internal class ActionsHolderCollector : AbstractCollector
     {
-        public override void Print(ref BlueprintList bps)
+        public override void Export(ref BlueprintList bps)
         {
-            Logger.Trace("---------  PrintAllAH  ---------");
+            Logger.Trace("---------  ExportAllAH  ---------");
+            if (!m_exporter.OpenFile())
+                return;
+
             Type ahType = typeof(ActionsHolder);
+            m_exporter.Write("=========  ActionsHolder List  =========");
             foreach (var bp in bps.Entries)
             {
                 if (ahType != bp.Type)
                     continue;
                 var ah = ResourcesLibrary.TryGetBlueprint<ActionsHolder>(bp.Guid);
-                PrintAH(ref ah);
+                ExportAH(ref ah);
             }
+            m_exporter.CloseFile();
         }
 
-        private static void PrintAH(ref ActionsHolder ah)
+        private void ExportAH(ref ActionsHolder ah)
         {
             if (null == ah) return;
 
             string title =
-                $"----------  {ah.AssetName}  ----------{EndLine}"
+                $"{EndLine}{EndLine}----------  {PadStr(ah.AssetName)}  ----------{EndLine}"
                 + $"Guid: {ah.AssetGuid}{EndLine}";
 
             string usage = ah.HasActions ? Desc.ActionListDesc(ref ah.Actions) : "No actions";
 
-            Logger.Trace(title + usage);
+            string desc = title + usage;
+
+            //Export to file
+            m_exporter.Write(desc);
         }
+
+        private Exporter m_exporter = new("ActionsHolders.txt");
     }
 }
