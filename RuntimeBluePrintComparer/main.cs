@@ -1,9 +1,10 @@
-﻿using HarmonyLib;
-using System.Reflection;
-using UnityModManagerNet;
+﻿using UnityModManagerNet;
 
 namespace RuntimeBlueprintComparer
 {
+#if DEBUG
+    [EnableReloading]
+#endif
     static class Main
     {
         public static bool Enabled;
@@ -13,18 +14,19 @@ namespace RuntimeBlueprintComparer
             modEntry.OnToggle = OnToggle;
             modEntry.OnGUI = OnGUI;
             modEntry.OnSaveGUI = OnSaveGUI;
+            modEntry.OnUnload = Unload;
 
             Logger.SetLogger(modEntry.Logger);
             Exporter.DIR = Path.Combine(modEntry.Path, "Exports/");
 
-            var harmony = new Harmony(modEntry.Info.Id);
-            harmony.PatchAll(Assembly.GetExecutingAssembly());
+            Logger.Trace($"Load");
 
             return true;
         }
 
         static bool OnToggle(UnityModManager.ModEntry modEntry, bool value)
         {
+            Logger.Trace($"OnToggle: {Enabled} -> {value}");
             Enabled = value;
             return true;
         }
@@ -36,6 +38,14 @@ namespace RuntimeBlueprintComparer
 
         static void OnSaveGUI(UnityModManager.ModEntry modEntry)
         {
+        }
+
+        static bool Unload(UnityModManager.ModEntry modEntry)
+        {
+            Logger.Trace("Unload");
+            // If you have created any dependent objects, they also need to be deleted.
+
+            return true;
         }
     }
 }
