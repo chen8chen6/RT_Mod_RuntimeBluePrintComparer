@@ -29,7 +29,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
         {
             if (null == cue) return;
 
-            bool hasConditions = null != cue.Conditions && cue.Conditions.HasConditions;
+            bool hasConditions = (null != cue.Conditions) && cue.Conditions.HasConditions;
             bool hasOnShow = (null != cue.OnShow) && cue.OnShow.HasActions;
             bool hasOnStop = (null != cue.OnStop) && cue.OnStop.HasActions;
             if (!hasOnStop && !hasOnStop)
@@ -39,11 +39,12 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 $"{EndLine}{EndLine}----------  {PadStr(cue.AssetName)}  ----------{EndLine}"
                 + $"Guid: {cue.AssetGuid}";
 
-            string conditions;
+            string conditions = "";
             string onShow = "";
             string onStop = "";
-            string txt = $"{EndLine}{Indent}Text: {Desc.GetRawText(cue.Text).Substring(0, CUE_MAXLEN)}";
-            //Condition
+            string txt = $"{EndLine}{Indent}Text: {Desc.GetRawText(cue.Text)}";
+            if (txt.Length > CUE_MAXLEN)
+                txt = txt.Substring(0, CUE_MAXLEN) + "...";
 
             IncreseIndent();
             if (hasConditions)
@@ -60,7 +61,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             m_exporter.Write(desc);
         }
 
-        private const int CUE_MAXLEN = 256;
+        private const int CUE_MAXLEN = 128;
         private readonly Exporter m_exporter = new("Cues.txt");
     }
 }

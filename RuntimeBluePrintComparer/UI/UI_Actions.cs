@@ -32,6 +32,7 @@ namespace RuntimeBlueprintComparer.UI
             SetDspStatus("Exporting");
             if (!m_exporter.OpenFile())
                 return;
+
             m_exporter.Write(GetWholeDspText());
             m_exporter.CloseFile();
             SetDspStatus($"Exported to path: {Exporter.DIR}");
@@ -47,43 +48,56 @@ namespace RuntimeBlueprintComparer.UI
 
             Process.Start(processInfo);
         }
-        public static void Cache()
+        private static void Cache()
         {
             var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
-            m_flagCollector.CacheFlags(ref bps);
-            m_etudeCollector.CacheEtudes(ref bps);
+            FlagCollector.CacheFlags(ref bps);
+            EtudeCollector.CacheEtudes(ref bps);
         }
 
-        public static string Diff()
+        private static string Diff()
         {
             var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
-            return $"\n----- Flag Changed -----{m_flagCollector.Diff(ref bps)}"
-                + $"\n\n----- Etude Changed -----{m_etudeCollector.Diff(ref bps)}";
+            return $"\n----- Flag Changed -----{FlagCollector.Diff(ref bps)}"
+                + $"\n\n----- Etude Changed -----{EtudeCollector.Diff(ref bps)}";
         }
 
-        public static void ExportAll()
+        private static void ExportAll()
         {
             var bps = Kingmaker.Cheats.Utilities.GetAllBlueprints();
-            m_flagCollector.Export(ref bps);
-            m_etudeCollector.Export(ref bps);
-            m_ahCollector.Export(ref bps);
-            m_szCollector.Export(ref bps);
-            m_cueCollector.Export(ref bps);
+
+            foreach (var collector in m_collectors)
+            {
+                try
+                {
+                    collector.Export(ref bps);
+                }
+                catch (Exception e)
+                {
+                    Logger.Error($"Exception: {e}");
+                }
+            }
         }
 
         //BP
-        private static FlagCollector m_flagCollector = new();
-        private static EtudeCollector m_etudeCollector = new();
-        private static ScriptZoneCollector m_szCollector = new();
-        private static ActionsHolderCollector m_ahCollector = new();
-        private static CueCollector m_cueCollector = new();
+        private static AbstractCollector[] m_collectors =
+        {
+            new FlagCollector(),
+            new EtudeCollector(),
+            new ScriptZoneCollector(),
+            new ActionsHolderCollector(),
+            new CueCollector(),
+            new AnswerCollector(),
+        };
 
+        private static FlagCollector FlagCollector => m_collectors[0] as FlagCollector;
+        private static EtudeCollector EtudeCollector => m_collectors[1] as EtudeCollector;
 
-        public static readonly Exporter m_exporter = new("ComparisonResult.txt");
+        private static readonly Exporter m_exporter = new("ComparisonResult.txt");
 
-        public static void SetDspStatus(string str) => GUI.SetDspStatus(str);
-        public static string GetDspStatus() => GUI.GetDspStatus();
-        public static void SetDspText(string str) => GUI.SetDspText(str);
-        public static string GetWholeDspText() => GUI.GetDspText(int.MaxValue);
+        private static void SetDspStatus(string str) => GUI.SetDspStatus(str);
+        private static string GetDspStatus() => GUI.GetDspStatus();
+        private static void SetDspText(string str) => GUI.SetDspText(str);
+        private static string GetWholeDspText() => GUI.GetDspText(int.MaxValue);
     }
 }
