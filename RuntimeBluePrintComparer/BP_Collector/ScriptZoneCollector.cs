@@ -36,23 +36,23 @@ namespace RuntimeBlueprintComparer.BP_Collector
             IncreseIndent();
             var checker = sz.TriggerConditions;
             if (null != checker && checker.HasConditions)
-                desc += $"{EndLine}{m_indent}TriggerConditions:{EndLine}{Desc.ConditionCheckerDesc(ref checker)}";
+                desc += $"{EndLine}{Indent}TriggerConditions: {Desc.ConditionsChecker(ref checker)}";
 
             //EnterActions
             var onEnter = sz.EnterActions;
             if (null != onEnter && onEnter.HasActions)
-                desc += $"{EndLine}{m_indent}EnterActions:{EndLine}{Desc.ActionListDesc(ref onEnter)}";
+                desc += $"{EndLine}{Indent}EnterActions:{EndLine}{Desc.ActionList(ref onEnter)}";
 
             //ExitActions
             var onExit = sz.ExitActions;
             if (null != onExit && onExit.HasActions)
-                desc += $"{EndLine}{m_indent}ExitActions:{EndLine}{Desc.ActionListDesc(ref onExit)}";
+                desc += $"{EndLine}{Indent}ExitActions:{EndLine}{Desc.ActionList(ref onExit)}";
             DecreseIndent();
 
             //Export to file
             m_exporter.Write(desc);
         }
 
-        private Exporter m_exporter = new("ScriptZones.txt");
+        private readonly Exporter m_exporter = new("ScriptZones.txt");
     }
 }

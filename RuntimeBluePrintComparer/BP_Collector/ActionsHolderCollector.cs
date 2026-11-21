@@ -32,7 +32,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 $"{EndLine}{EndLine}----------  {PadStr(ah.AssetName)}  ----------{EndLine}"
                 + $"Guid: {ah.AssetGuid}{EndLine}";
 
-            string usage = ah.HasActions ? Desc.ActionListDesc(ref ah.Actions) : "No actions";
+            string usage = ah.HasActions ? Desc.ActionList(ref ah.Actions) : "No actions";
 
             string desc = title + usage;
 
@@ -40,6 +40,6 @@ namespace RuntimeBlueprintComparer.BP_Collector
             m_exporter.Write(desc);
         }
 
-        private Exporter m_exporter = new("ActionsHolders.txt");
+        private readonly Exporter m_exporter = new("ActionsHolders.txt");
     }
 }

@@ -65,6 +65,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
 
         private void ExportEtude(BlueprintEtude etude)
         {
+            //TODO: export m_startsWith, m_linkedArea, etc...
             if (null == etude) return;
 
             var md = new EtudeModel(etude);
@@ -78,12 +79,36 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 foreach (var component in etude.Components)
                 {
                     IncreseIndent();
-                    desc += $"{EndLine}{m_indent}{i++}: ({ShortenType(component.GetType())})";
+                    desc += $"{EndLine}{Indent}{i++}: ({ShortenType(component.GetType())})";
                     if (component is EtudePlayTrigger)
                     {
                         var trig = component as EtudePlayTrigger;
                         var acts = trig?.Actions;
-                        desc += $"{EndLine}{Desc.ActionListDesc(ref acts)}";
+                        desc += $"{EndLine}{Desc.ActionList(ref acts)}";
+                    }
+                    else if (component is EtudeCompleteTrigger)
+                    {
+                        var trig = component as EtudeCompleteTrigger;
+                        var acts = trig?.Actions;
+                        desc += $"{EndLine}{Desc.ActionList(ref acts)}";
+                    }
+                    else if (component is PartyInventoryTrigger)
+                    {
+                        var trig = component as PartyInventoryTrigger;
+
+                        string onAdd = "";
+                        string onRemove = "";
+                        string itemName = trig.Item?.ToString();
+
+                        IncreseIndent();
+                        if (null != trig.OnAddActions && trig.OnAddActions.HasActions)  //TODO: BPHelper.HasEnoughActions()
+                            onAdd = $"{EndLine}{Indent}OnAdd:{EndLine}{Desc.ActionList(ref trig.OnAddActions)}";
+
+                        if (null != trig.OnRemoveActions && trig.OnRemoveActions.HasActions)
+                            onRemove = $"{EndLine}{Indent}OnRemove:{EndLine}{Desc.ActionList(ref trig.OnRemoveActions)}";
+                        DecreseIndent();
+
+                        desc += $" For item: {itemName}{onAdd}{onRemove}";
                     }
                     else
                     {
@@ -140,7 +165,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             }
         }
 
-        private Exporter m_exporter = new("Etudes.txt");
-        Dictionary<string, EtudeModel> m_cache = null;
+        private readonly Exporter m_exporter = new("Etudes.txt");
+        private Dictionary<string, EtudeModel> m_cache = null;
     }
 }

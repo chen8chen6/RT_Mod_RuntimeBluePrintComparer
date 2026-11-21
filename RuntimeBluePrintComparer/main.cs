@@ -31,7 +31,7 @@ namespace RuntimeBlueprintComparer
 
         static void OnGUI(UnityModManager.ModEntry modEntry)
         {
-            Mod_GUI.Draw();
+            UI.GUI.Draw();
         }
 
         static void OnSaveGUI(UnityModManager.ModEntry modEntry)
