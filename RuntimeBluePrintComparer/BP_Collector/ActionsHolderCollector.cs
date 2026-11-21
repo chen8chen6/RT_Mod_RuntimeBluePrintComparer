@@ -30,9 +30,9 @@ namespace RuntimeBlueprintComparer.BP_Collector
 
             string title =
                 $"{EndLine}{EndLine}----------  {PadStr(ah.AssetName)}  ----------{EndLine}"
-                + $"Guid: {ah.AssetGuid}{EndLine}";
+                + $"Guid: {ah.AssetGuid}";
 
-            string usage = ah.HasActions ? Desc.ActionList(ref ah.Actions) : "No actions";
+            string usage = ah.HasActions ? Desc.ActionList(ah.Actions) : $"{EndLine}No actions";
 
             string desc = title + usage;
 

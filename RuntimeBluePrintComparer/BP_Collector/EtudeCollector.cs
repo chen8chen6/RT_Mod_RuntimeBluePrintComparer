@@ -83,14 +83,12 @@ namespace RuntimeBlueprintComparer.BP_Collector
                     if (component is EtudePlayTrigger)
                     {
                         var trig = component as EtudePlayTrigger;
-                        var acts = trig?.Actions;
-                        desc += $"{EndLine}{Desc.ActionList(ref acts)}";
+                        desc += $"{Desc.ActionList(trig?.Actions)}";
                     }
                     else if (component is EtudeCompleteTrigger)
                     {
                         var trig = component as EtudeCompleteTrigger;
-                        var acts = trig?.Actions;
-                        desc += $"{EndLine}{Desc.ActionList(ref acts)}";
+                        desc += $"{Desc.ActionList(trig?.Actions)}";
                     }
                     else if (component is PartyInventoryTrigger)
                     {
@@ -102,13 +100,22 @@ namespace RuntimeBlueprintComparer.BP_Collector
 
                         IncreseIndent();
                         if (null != trig.OnAddActions && trig.OnAddActions.HasActions)  //TODO: BPHelper.HasEnoughActions()
-                            onAdd = $"{EndLine}{Indent}OnAdd:{EndLine}{Desc.ActionList(ref trig.OnAddActions)}";
+                            onAdd = $"{EndLine}{Indent}OnAdd:{Desc.ActionList(trig.OnAddActions)}";
 
                         if (null != trig.OnRemoveActions && trig.OnRemoveActions.HasActions)
-                            onRemove = $"{EndLine}{Indent}OnRemove:{EndLine}{Desc.ActionList(ref trig.OnRemoveActions)}";
+                            onRemove = $"{EndLine}{Indent}OnRemove:{Desc.ActionList(trig.OnRemoveActions)}";
                         DecreseIndent();
 
                         desc += $" For item: {itemName}{onAdd}{onRemove}";
+                    }
+                    else if (component is EtudeTriggerActionInWarpDelayed)
+                    {
+                        IncreseIndent();
+                        var trig = component as EtudeTriggerActionInWarpDelayed;
+                        desc += $"{EndLine}{Indent}Time to start: {trig.TimeToStart}";
+                        desc += $"{EndLine}{Indent}Trigger Type: {trig.TriggerType}";
+                        desc += $"{EndLine}{Indent}{Desc.ActionList(trig.ActionList)}";
+                        DecreseIndent();
                     }
                     else
                     {

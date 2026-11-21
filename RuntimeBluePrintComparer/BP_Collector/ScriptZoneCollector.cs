@@ -36,17 +36,17 @@ namespace RuntimeBlueprintComparer.BP_Collector
             IncreseIndent();
             var checker = sz.TriggerConditions;
             if (null != checker && checker.HasConditions)
-                desc += $"{EndLine}{Indent}TriggerConditions: {Desc.ConditionsChecker(ref checker)}";
+                desc += $"{EndLine}{Indent}TriggerConditions: {Desc.ConditionsChecker(checker)}";
 
             //EnterActions
             var onEnter = sz.EnterActions;
             if (null != onEnter && onEnter.HasActions)
-                desc += $"{EndLine}{Indent}EnterActions:{EndLine}{Desc.ActionList(ref onEnter)}";
+                desc += $"{EndLine}{Indent}EnterActions:{Desc.ActionList(onEnter)}";
 
             //ExitActions
             var onExit = sz.ExitActions;
             if (null != onExit && onExit.HasActions)
-                desc += $"{EndLine}{Indent}ExitActions:{EndLine}{Desc.ActionList(ref onExit)}";
+                desc += $"{EndLine}{Indent}ExitActions:{Desc.ActionList(onExit)}";
             DecreseIndent();
 
             //Export to file

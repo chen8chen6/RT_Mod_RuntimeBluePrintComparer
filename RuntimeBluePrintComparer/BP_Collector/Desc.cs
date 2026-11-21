@@ -13,7 +13,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
         public static void IncreseIndent() { Indent += "".PadLeft(2); }
         public static void DecreseIndent() { Indent = Indent.Substring(0, Indent.Length - 2); }
 
-        public static string GetRawText(ref LocalizedString lcStr)
+        public static string GetRawText(LocalizedString lcStr)
         {
             if (null == lcStr) return "Null LocalizedString";
             //if (string.IsNullOrEmpty(lcStr.m_Key)) return "Invalid LocalizedString Key";
@@ -50,35 +50,22 @@ namespace RuntimeBlueprintComparer.BP_Collector
 
         public class KM_GameAction
         {
-            public static string Get(ref GameAction act)
+            public static string Get(GameAction act)
             {
                 if (null == act) return "Null GameAction";
 
                 string desc = "";
                 if (act is Conditional)
-                {
-                    var conditional = act as Conditional;
-                    desc = ConditionalDesc(ref conditional);
-                }
+                    desc = ConditionalDesc(act as Conditional);
                 else if (act is ShowBark)
-                {
-                    var showBark = act as ShowBark;
-                    desc = ShowBarkDesc(ref showBark);
-                }
+                    desc = ShowBarkDesc(act as ShowBark);
                 else if (act is RunActionHolder)
-                {
-                    var runAh = act as RunActionHolder;
-                    desc = RunActionHolderDesc(ref runAh);
-                }
+                    desc = RunActionHolderDesc(act as RunActionHolder);
                 else if (act is ShowMessageBox)
-                {
-                    var showMsgBox = act as ShowMessageBox;
-                    desc = ShowMessageBoxDesc(ref showMsgBox);
-                }
+                    desc = ShowMessageBoxDesc(act as ShowMessageBox);
                 else
-                {
                     desc = act.GetCaption();
-                }
+
                 return desc;
             }
 
@@ -91,23 +78,23 @@ namespace RuntimeBlueprintComparer.BP_Collector
              *       0: (AddBuff: CrippledArm)
              *       1: (AddBuff: CrippledLeg)
              **/
-            private static string ConditionalDesc(ref Conditional conditional)
+            private static string ConditionalDesc(Conditional conditional)
             {
 
                 if (null == conditional) return "Null Conditional";
 
                 //checker
-                string checker = ConditionsChecker(ref conditional.ConditionsChecker);
+                string checker = ConditionsChecker(conditional.ConditionsChecker);
 
                 IncreseIndent();
                 //if True
                 string ifTrue = (null != conditional.IfTrue && conditional.IfTrue.HasActions)
-                    ? $"{Indent}ifTrue:{EndLine}{ActionList(ref conditional.IfTrue)}"
+                    ? $"{Indent}ifTrue:{ActionList(conditional.IfTrue)}"
                     : $"{Indent}ifTrue: Do Nothing";
 
                 //if false
                 string ifFalse = (null != conditional.IfFalse && conditional.IfFalse.HasActions)
-                    ? $"{Indent}ifFalse:{EndLine}{ActionList(ref conditional.IfFalse)}"
+                    ? $"{Indent}ifFalse:{ActionList(conditional.IfFalse)}"
                     : "";
                 DecreseIndent();
 
@@ -116,16 +103,15 @@ namespace RuntimeBlueprintComparer.BP_Collector
                     + $"{(string.IsNullOrEmpty(ifFalse) ? "" : EndLine)}{ifFalse}";
             }
 
-            private static string ShowBarkDesc(ref ShowBark showBark)
+            private static string ShowBarkDesc(ShowBark showBark)
             {
                 if (null == showBark) return "Null ShowBark";
 
                 //Call GetText() will cause null exception, since {name} can not be processed before savedata loaded.
-                var barkTxt = showBark.WhatToBark;
-                return $"{showBark.GetCaption()} with \"{GetRawText(ref barkTxt)}\"";
+                return $"{showBark.GetCaption()} with \"{GetRawText(showBark.WhatToBark)}\"";
             }
 
-            private static string RunActionHolderDesc(ref RunActionHolder runAh)
+            private static string RunActionHolderDesc(RunActionHolder runAh)
             {
                 if (null == runAh) return "Null RunActionHolder";
 
@@ -133,55 +119,46 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 return $"Run Action Holder ({(null == ah ? "Null" : ah.name)})";
             }
 
-            private static string ShowMessageBoxDesc(ref ShowMessageBox showMsgBox)
+            private static string ShowMessageBoxDesc(ShowMessageBox showMsgBox)
             {
                 if (null == showMsgBox) return "Null ShowMessageBox";
 
-                var msgTxt = showMsgBox.Text;
-                var desc = $"{showMsgBox.GetCaption()} \"{GetRawText(ref msgTxt)}\"";
+                var desc = $"{showMsgBox.GetCaption()} \"{GetRawText(showMsgBox.Text)}\"";
 
                 var ActOnClose = showMsgBox.OnClose;
                 if (null != ActOnClose && ActOnClose.HasActions)
                 {
                     IncreseIndent();
-                    desc += $"{EndLine}{Indent}OnClose:{EndLine}{ActionList(ref ActOnClose)}";
+                    desc += $"{EndLine}{Indent}OnClose:{ActionList(ActOnClose)}";
                     DecreseIndent();
                 }
 
                 return desc;
             }
         }
+
         public class KM_Condition
         {
-            public static string Get(ref Condition condition)
+            public static string Get(Condition condition)
             {
                 if (null == condition) return "Null Condition";
 
                 string desc = "";
                 if (condition is OrAndLogic)
-                {
-                    var logic = condition as OrAndLogic;
-                    desc = OrAndLogicDesc(ref logic);
-                }
+                    desc = OrAndLogicDesc(condition as OrAndLogic);
                 else if (condition is EqualTo)
-                {
-                    var eq = condition as EqualTo;
-                    desc = eq.GetCaption().Replace("Сравнивает два числа на равенство, например:\n", "");
-                }
+                    desc = condition.GetCaption().Replace("Сравнивает два числа на равенство, например:\n", "");
                 else
-                {
                     desc = condition.GetCaption();
-                }
 
                 return desc;
             }
 
-            private static string OrAndLogicDesc(ref OrAndLogic obj)
+            private static string OrAndLogicDesc(OrAndLogic obj)
             {
                 if (null == obj) return "Null OrAndLogic";
-                return ConditionsChecker(ref obj.ConditionsChecker);
+                return ConditionsChecker(obj.ConditionsChecker);
             }
-
         }
 
         /**
@@ -189,7 +166,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
          * 0: (CompleteEtude) Complete etude (7RoundsTrigger)
          * 1: (IncrementFlagValue) Increment unlocked flag value (ColumnsActive)(-1)
          **/
-        public static string ActionList(ref ActionList al)
+        public static string ActionList(ActionList al)
         {
             if (null == al) return "Null ActionList";
 
@@ -198,15 +175,13 @@ namespace RuntimeBlueprintComparer.BP_Collector
             IncreseIndent();
             foreach (GameAction? act in al.Actions)
             {
-                //TODO: always endline inside, not ouside, this func
-                GameAction act2 = act;
-                desc += $"{(0 == i ? "" : EndLine)}{Indent}{i++}: ({act.GetType().Name}) {Desc.KM_GameAction.Get(ref act2)}";
+                desc += $"{EndLine}{Indent}{i++}: ({ShortenType(act?.GetType())}) {Desc.KM_GameAction.Get(act)}";
             }
             DecreseIndent();
             return desc;
         }
 
-        public static string ConditionsChecker(ref ConditionsChecker checker)
+        public static string ConditionsChecker(ConditionsChecker checker)
         {
             if (null == checker) return "Null Checker";
 
@@ -216,8 +191,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             string desc = "";
             foreach (var c in checker.Conditions)
             {
-                var c2 = c;
-                desc += $"{(string.IsNullOrEmpty(desc) ? "Check " : oper)}({Desc.KM_Condition.Get(ref c2)})";
+                desc += $"{(string.IsNullOrEmpty(desc) ? "Check " : oper)}({Desc.KM_Condition.Get(c)})";
             }
             return desc;
         }
