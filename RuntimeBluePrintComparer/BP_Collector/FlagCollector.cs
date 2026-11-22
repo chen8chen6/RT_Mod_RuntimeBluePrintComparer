@@ -1,27 +1,15 @@
 ﻿using Kingmaker.Blueprints;
+using Kingmaker.Blueprints.Area;
 using Kingmaker.Cheats;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class FlagCollector : AbstractCollector
+    internal class FlagCollector(string exportFile) : AbstractCollector(typeof(BlueprintUnlockableFlag), exportFile)
     {
-        public override void Export(ref BlueprintList bps)
+        protected override void Export(BlueprintList.Entry bp)
         {
-            Logger.Trace("---------  ExportAllFlags  ---------");
-            if (!m_exporter.OpenFile())
-                return;
-
-            Type flagType = typeof(BlueprintUnlockableFlag);
-            m_exporter.Write("=========  Flag List  =========");
-            foreach (var bp in bps.Entries)
-            {
-                if (flagType != bp.Type)
-                    continue;
-
-                var flag = ResourcesLibrary.TryGetBlueprint<BlueprintUnlockableFlag>(bp.Guid);
-                ExportFlag(flag);
-            }
-            m_exporter.CloseFile();
+            var flag = ResourcesLibrary.TryGetBlueprint<BlueprintUnlockableFlag>(bp.Guid);
+            ExportFlag(flag);
         }
 
         public void CacheFlags(ref BlueprintList bps)
@@ -120,7 +108,6 @@ namespace RuntimeBlueprintComparer.BP_Collector
             }
         }
 
-        private Exporter m_exporter = new("Flags.txt");
         private Dictionary<string, FlagModel> m_cache = null;
     }
 }

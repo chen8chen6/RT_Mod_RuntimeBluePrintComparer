@@ -1,55 +1,29 @@
-﻿using Kingmaker.Blueprints;
+﻿/*
+ * Example:
+ * ----------  Answer_0009                       ----------
+ * Guid: fab6ec54481144c2928dbd339d8d2226
+ * Text: A quick brown fox jump over a lazy dog.
+ * ShowConditions: Check (Cue Seen (Cue_0009)) and (Not Etude HL_TrazynOfferAncestor_Yes_etude status is:   Playing;   )
+ * SelectConditions: Check (Cue Seen (Cue_0009)) and (Not Etude HL_TrazynOfferAncestor_Yes_etude status is:   Playing;   )
+ * OnSelected:
+ *   0: (SetObjectiveStatus) Set Objective Status (Complete to Obj2_ReturnWarrant [StolenWarrant_quest])
+ */
+
+using Kingmaker.Blueprints;
 using Kingmaker.Cheats;
-using Kingmaker.Designers.EventConditionActionSystem.Actions;
 using Kingmaker.DialogSystem;
 using Kingmaker.DialogSystem.Blueprints;
-using Kingmaker.ElementsSystem;
-using System.Data;
-using System.Security.Cryptography;
-using UnityEngine.ProBuilder.Shapes;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class AnswerCollector : AbstractCollector
+    internal class AnswerCollector(string exportFile) : AbstractCollector(typeof(BlueprintAnswer), exportFile)
     {
-        public override void Export(ref BlueprintList bps)
+        protected override void Export(BlueprintList.Entry bp)
         {
-            Logger.Trace("---------  ExportAllAns  ---------");
-            if (!m_exporter.OpenFile())
-                return;
-
-            Type ansType = typeof(BlueprintAnswer);
-            m_exporter.Write("=========  Answer List  =========");
-            try { 
-            foreach (var bp in bps.Entries)
-            {
-                if (ansType != bp.Type)
-                    continue;
-                var ans = ResourcesLibrary.TryGetBlueprint<BlueprintAnswer>(bp.Guid);
-            Logger.Trace($"{ans.AssetGuid}");
-                ExportAns(ans);
-                }
-            }
-            catch (Exception e)
-            {
-                Logger.Error($"----- {this.GetType().Name}{EndLine}: {e}");
-            }
-
-            Logger.Trace("close file");
-
-            m_exporter.CloseFile();
+            var ans = ResourcesLibrary.TryGetBlueprint<BlueprintAnswer>(bp.Guid);
+            ExportAns(ans);
         }
 
-        /*
-         * Example:
-         * ----------  Answer_0009                       ----------
-         * Guid: fab6ec54481144c2928dbd339d8d2226
-         * Text: A quick brown fox jump over a lazy dog.
-         * ShowConditions: Check (Cue Seen (Cue_0009)) and (Not Etude HL_TrazynOfferAncestor_Yes_etude status is:   Playing;   )
-         * SelectConditions: Check (Cue Seen (Cue_0009)) and (Not Etude HL_TrazynOfferAncestor_Yes_etude status is:   Playing;   )
-         * OnSelected:
-         *   0: (SetObjectiveStatus) Set Objective Status (Complete to Obj2_ReturnWarrant [StolenWarrant_quest])
-         */
         private void ExportAns(BlueprintAnswer ans)
         {
             //Export only on ans or its cues has actions
@@ -151,7 +125,6 @@ namespace RuntimeBlueprintComparer.BP_Collector
         }
 
         private const int ANS_MAXLEN = 128;
-        private readonly Exporter m_exporter = new("Answers.txt");
 
         private static bool HasShowCondition(BlueprintAnswer ans){ return (null != ans.ShowConditions) && ans.ShowConditions.HasConditions; }
         private static bool HasSelectionCondition(BlueprintAnswer ans) { return (null != ans.SelectConditions) && ans.SelectConditions.HasConditions; }

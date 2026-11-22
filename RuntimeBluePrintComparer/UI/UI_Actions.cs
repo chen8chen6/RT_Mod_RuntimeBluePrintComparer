@@ -1,4 +1,5 @@
-﻿using RuntimeBlueprintComparer.BP_Collector;
+﻿using Kingmaker.Blueprints;
+using RuntimeBlueprintComparer.BP_Collector;
 using System.Diagnostics;
 
 namespace RuntimeBlueprintComparer.UI
@@ -82,12 +83,12 @@ namespace RuntimeBlueprintComparer.UI
         //BP
         private static AbstractCollector[] m_collectors =
         {
-            new FlagCollector(),
-            new EtudeCollector(),
-            new ScriptZoneCollector(),
-            new ActionsHolderCollector(),
-            new CueCollector(),
-            new AnswerCollector(),
+            new FlagCollector("Flags.txt"),
+            new EtudeCollector("Etudes.txt"),
+            new ScriptZoneCollector("ScriptZones.txt"),
+            new ActionsHolderCollector("ActionsHolders.txt"),
+            new CueCollector("Cues.txt"),
+            new AnswerCollector("Answers.txt"),
         };
 
         private static FlagCollector FlagCollector => m_collectors[0] as FlagCollector;

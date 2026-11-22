@@ -6,25 +6,12 @@ using Kingmaker.Designers.EventConditionActionSystem.Events;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class EtudeCollector : AbstractCollector
+    internal class EtudeCollector(string exportFile) : AbstractCollector(typeof(BlueprintEtude), exportFile)
     {
-        public override void Export(ref BlueprintList bps)
+        protected override void Export(BlueprintList.Entry bp)
         {
-            Logger.Trace("---------  ExportAllEtudes  ---------");
-            if (!m_exporter.OpenFile())
-                return;
-
-            Type etudeType = typeof(BlueprintEtude);
-            m_exporter.Write("=========  Etude List  =========");
-            foreach (var bp in bps.Entries)
-            {
-                if (etudeType != bp.Type)
-                    continue;
-
-                var etude = ResourcesLibrary.TryGetBlueprint<BlueprintEtude>(bp.Guid);
-                ExportEtude(etude);
-            }
-            m_exporter.CloseFile();
+            var etude = ResourcesLibrary.TryGetBlueprint<BlueprintEtude>(bp.Guid);
+            ExportEtude(etude);
         }
 
         public void CacheEtudes(ref BlueprintList bps)
@@ -172,7 +159,6 @@ namespace RuntimeBlueprintComparer.BP_Collector
             }
         }
 
-        private readonly Exporter m_exporter = new("Etudes.txt");
         private Dictionary<string, EtudeModel> m_cache = null;
     }
 }

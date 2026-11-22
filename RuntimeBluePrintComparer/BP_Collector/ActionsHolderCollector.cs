@@ -4,24 +4,12 @@ using Kingmaker.ElementsSystem;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class ActionsHolderCollector : AbstractCollector
+    internal class ActionsHolderCollector(string exportFile) : AbstractCollector(typeof(ActionsHolder), exportFile)
     {
-        public override void Export(ref BlueprintList bps)
+        protected override void Export(BlueprintList.Entry bp)
         {
-            Logger.Trace("---------  ExportAllAH  ---------");
-            if (!m_exporter.OpenFile())
-                return;
-
-            Type ahType = typeof(ActionsHolder);
-            m_exporter.Write("=========  ActionsHolder List  =========");
-            foreach (var bp in bps.Entries)
-            {
-                if (ahType != bp.Type)
-                    continue;
-                var ah = ResourcesLibrary.TryGetBlueprint<ActionsHolder>(bp.Guid);
-                ExportAH(ref ah);
-            }
-            m_exporter.CloseFile();
+            var ah = ResourcesLibrary.TryGetBlueprint<ActionsHolder>(bp.Guid);
+            ExportAH(ref ah);
         }
 
         private void ExportAH(ref ActionsHolder ah)
@@ -39,7 +27,5 @@ namespace RuntimeBlueprintComparer.BP_Collector
             //Export to file
             m_exporter.Write(desc);
         }
-
-        private readonly Exporter m_exporter = new("ActionsHolders.txt");
     }
 }

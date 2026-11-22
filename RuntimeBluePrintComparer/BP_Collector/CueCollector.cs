@@ -4,25 +4,12 @@ using Kingmaker.DialogSystem.Blueprints;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class CueCollector : AbstractCollector
+    internal class CueCollector(string exportFile) : AbstractCollector(typeof(BlueprintCue), exportFile)
     {
-        public override void Export(ref BlueprintList bps)
+        protected override void Export(BlueprintList.Entry bp)
         {
-            Logger.Trace("---------  ExportAllCues  ---------");
-            if (!m_exporter.OpenFile())
-                return;
-
-            Type cueType = typeof(BlueprintCue);
-            m_exporter.Write("=========  Cue List  =========");
-            foreach (var bp in bps.Entries)
-            {
-                if (cueType != bp.Type)
-                    continue;
-
-                var cue = ResourcesLibrary.TryGetBlueprint<BlueprintCue>(bp.Guid);
-                ExportCue(cue);
-            }
-            m_exporter.CloseFile();
+            var cue = ResourcesLibrary.TryGetBlueprint<BlueprintCue>(bp.Guid);
+            ExportCue(cue);
         }
 
         private void ExportCue(BlueprintCue cue)
@@ -62,6 +49,5 @@ namespace RuntimeBlueprintComparer.BP_Collector
         }
 
         private const int CUE_MAXLEN = 128;
-        private readonly Exporter m_exporter = new("Cues.txt");
     }
 }

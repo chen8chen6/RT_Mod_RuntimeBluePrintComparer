@@ -42,7 +42,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
 
         public static string ShortenType(Type t)
         {
-            return t.Name;
+            return t?.Name;
             //string res = t.ToString();
             //int idxLastComma = res.LastIndexOf('.');
             //return -1 == idxLastComma ? res : res.Substring(idxLastComma + 1);

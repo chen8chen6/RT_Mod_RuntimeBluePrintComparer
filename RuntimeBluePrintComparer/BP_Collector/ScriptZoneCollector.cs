@@ -4,25 +4,12 @@ using Kingmaker.Cheats;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
-    internal class ScriptZoneCollector : AbstractCollector
+    internal class ScriptZoneCollector(string exportFile) : AbstractCollector(typeof(BlueprintScriptZone), exportFile)
     {
-        public override void Export(ref BlueprintList bps)
+        protected override void Export(BlueprintList.Entry bp)
         {
-            Logger.Trace("---------  ExportAllScriptZones  ---------");
-            if (!m_exporter.OpenFile())
-                return;
-
-            Type szType = typeof(BlueprintScriptZone);
-            m_exporter.Write("=========  ScripeZone List =========");
-            foreach (var bp in bps.Entries)
-            {
-                if (szType != bp.Type)
-                    continue;
-
-                var sz = ResourcesLibrary.TryGetBlueprint<BlueprintScriptZone>(bp.Guid);
-                ExportSZ(sz);
-            }
-            m_exporter.CloseFile();
+            var sz = ResourcesLibrary.TryGetBlueprint<BlueprintScriptZone>(bp.Guid);
+            ExportSZ(sz);
         }
 
         private void ExportSZ(BlueprintScriptZone sz)
@@ -52,7 +39,5 @@ namespace RuntimeBlueprintComparer.BP_Collector
             //Export to file
             m_exporter.Write(desc);
         }
-
-        private readonly Exporter m_exporter = new("ScriptZones.txt");
     }
 }
