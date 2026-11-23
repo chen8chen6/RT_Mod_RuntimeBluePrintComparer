@@ -117,7 +117,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             if (null != cue.OnShow) desc += Desc.ActionList(cue.OnShow);
             if (null != cue.OnStop) desc += Desc.ActionList(cue.OnStop);
 
-            bool hasContinue = (null != cue.Continue) && (null != cue.Continue.Cues) && (cue.Continue.Cues.Count > 1);
+            bool hasContinue = (null != cue.Continue) && (null != cue.Continue.Cues) && (cue.Continue.Cues.Count > 0);
             if (hasContinue)
                 desc += cueAct(cue.Continue);
 
