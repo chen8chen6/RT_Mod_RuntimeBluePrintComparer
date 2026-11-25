@@ -148,6 +148,8 @@ namespace RuntimeBlueprintComparer.BP_Collector
                     desc = OrAndLogicDesc(condition as OrAndLogic);
                 else if (condition is EqualTo)
                     desc = condition.GetCaption().Replace("Сравнивает два числа на равенство, например:\n", "");
+                else if (condition is CheckConditionsHolder)
+                    desc = CheckConditionsHolder(condition as CheckConditionsHolder);
                 else
                     desc = condition.GetCaption();
 
@@ -158,6 +160,14 @@ namespace RuntimeBlueprintComparer.BP_Collector
             {
                 if (null == obj) return "Null OrAndLogic";
                 return ConditionsChecker(obj.ConditionsChecker);
+            }
+
+            private static string CheckConditionsHolder(CheckConditionsHolder obj)
+            {
+                if (null == obj) return "Null CheckConditionsHolder";
+
+                ConditionsHolder holder = obj.ConditionsHolder?.Get();
+                return ConditionsChecker(holder?.Conditions);
             }
         }
 
