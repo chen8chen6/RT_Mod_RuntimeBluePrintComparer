@@ -70,6 +70,8 @@ namespace RuntimeBlueprintComparer.BP_Collector
                     if (component is EtudePlayTrigger)
                     {
                         var trig = component as EtudePlayTrigger;
+                        if (null != trig?.Conditions && trig.Conditions.HasConditions)
+                            desc += $": {Desc.ConditionsChecker(trig?.Conditions)}";
                         desc += $"{Desc.ActionList(trig?.Actions)}";
                     }
                     else if (component is EtudeCompleteTrigger)
