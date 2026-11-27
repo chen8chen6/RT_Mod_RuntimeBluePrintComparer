@@ -64,7 +64,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 else if (act is ShowMessageBox)
                     desc = ShowMessageBoxDesc(act as ShowMessageBox);
                 else
-                    desc = act.GetCaption();
+                    desc = GetCaption(act);
 
                 return desc;
             }
@@ -108,7 +108,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 if (null == showBark) return "Null ShowBark";
 
                 //Call GetText() will cause null exception, since {name} can not be processed before savedata loaded.
-                return $"{showBark.GetCaption()} with \"{GetRawText(showBark.WhatToBark)}\"";
+                return $"{GetCaption(showBark)} with \"{GetRawText(showBark.WhatToBark)}\"";
             }
 
             private static string RunActionHolderDesc(RunActionHolder runAh)
@@ -123,7 +123,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             {
                 if (null == showMsgBox) return "Null ShowMessageBox";
 
-                var desc = $"{showMsgBox.GetCaption()} \"{GetRawText(showMsgBox.Text)}\"";
+                var desc = $"{GetCaption(showMsgBox)} \"{GetRawText(showMsgBox.Text)}\"";
 
                 var ActOnClose = showMsgBox.OnClose;
                 if (null != ActOnClose && ActOnClose.HasActions)
@@ -133,6 +133,21 @@ namespace RuntimeBlueprintComparer.BP_Collector
                     DecreseIndent();
                 }
 
+                return desc;
+            }
+
+            private static string GetCaption(GameAction act)
+            {
+                //e.g. For FW_True_Governor_Rejected(Guid: 214a74803ace4fba9646028e17a63a0f), its command - ControllableActionAnimatorSetState.GetCaption() causes a NullReferenceException
+                string desc = "(Get Caption Failed!)";
+                try
+                {
+                    desc = act.GetCaption();
+                }
+                catch (Exception e)
+                {
+                    Logger.Error($"Get Caption Failed: {e}");
+                }
                 return desc;
             }
         }

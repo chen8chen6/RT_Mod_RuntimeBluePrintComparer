@@ -19,7 +19,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             bool hasConditions = (null != cue.Conditions) && cue.Conditions.HasConditions;
             bool hasOnShow = (null != cue.OnShow) && cue.OnShow.HasActions;
             bool hasOnStop = (null != cue.OnStop) && cue.OnStop.HasActions;
-            if (!hasOnStop && !hasOnStop)
+            if (!hasOnShow && !hasOnStop)
                 return;
 
             string title = 
