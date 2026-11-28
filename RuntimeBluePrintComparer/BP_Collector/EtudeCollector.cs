@@ -3,6 +3,7 @@ using Kingmaker.AreaLogic.Etudes;
 using Kingmaker.Blueprints;
 using Kingmaker.Cheats;
 using Kingmaker.Designers.EventConditionActionSystem.Events;
+using Kingmaker.UnitLogic.FactLogic;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
@@ -105,6 +106,27 @@ namespace RuntimeBlueprintComparer.BP_Collector
                         desc += $"{EndLine}{Indent}Trigger Type: {trig.TriggerType}";
                         desc += $"{EndLine}{Indent}{Desc.ActionList(trig.ActionList)}";
                         DecreseIndent();
+                    }
+                    else if (component is EtudeBracketUnlockableFlagTrigger flagTrig)
+                    {
+                        IncreseIndent();
+
+                        string flagName = flagTrig.m_Flag.NameSafe();
+                        desc += $" For Flag: {flagName}";
+
+                        if (null != flagTrig?.OnUnlocked && flagTrig.OnUnlocked.HasActions)
+                            desc += $"{EndLine}{Indent}OnUnlocked:{Desc.ActionList(flagTrig.OnUnlocked)}";
+                        if (null != flagTrig?.OnLocked && flagTrig.OnLocked.HasActions)
+                            desc += $"{EndLine}{Indent}OnLocked:{Desc.ActionList(flagTrig.OnLocked)}";
+                        if (null != flagTrig?.OnChanged && flagTrig.OnChanged.HasActions)
+                            desc += $"{EndLine}{Indent}OnChanged:{Desc.ActionList(flagTrig.OnChanged)}";
+                        DecreseIndent();
+                    }
+                    else if (component is DeactivateTrigger deactiveTrig)
+                    {
+                        if (null != deactiveTrig?.Conditions && deactiveTrig.Conditions.HasConditions)
+                            desc += $": {Desc.ConditionsChecker(deactiveTrig?.Conditions)}";
+                        desc += $"{Desc.ActionList(deactiveTrig?.Actions)}";
                     }
                     else
                     {
