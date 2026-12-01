@@ -6,7 +6,6 @@ using Kingmaker.Designers.EventConditionActionSystem.Events;
 using Kingmaker.ElementsSystem;
 using Kingmaker.Localization;
 using Kingmaker.UnitLogic.FactLogic;
-using System.Security.Cryptography;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {

@@ -74,7 +74,7 @@ namespace RuntimeBlueprintComparer.UI
             GUILayout.EndHorizontal();
 
             //TextArea
-            m_scollPos = GUILayout.BeginScrollView(m_scollPos, [GUILayout.ExpandWidth(true)/*, GUILayout.MaxHeight(600)*/]);
+            m_scollPos = GUILayout.BeginScrollView(m_scollPos, [GUILayout.ExpandWidth(true), GUILayout.Height(SCOLL_AREA_HEIGHT)]);
             GUILayout.TextArea(GetDspText(), [GUILayout.ExpandWidth(true)]);
             GUILayout.EndScrollView();
         }
@@ -83,6 +83,7 @@ namespace RuntimeBlueprintComparer.UI
         private const int LABEL_WIDTH = 100;
         private const int SPACE_WIDTH = 10;
         private const int BUTTON_WIDTH = 100;
+        private const int SCOLL_AREA_HEIGHT = 200;
         private const int RESULT_MAXLEN = 1024 * 2;
         private static string m_displayStatus = "Ready. Press [Cache] to cache runtime blueprints";
         private static string m_dspText = "";

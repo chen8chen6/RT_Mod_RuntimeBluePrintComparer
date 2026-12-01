@@ -44,7 +44,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             string showCondition = "";
             string selectCondition = "";
             string actionsOnSelect = "";
-            string cueActions = cueAct(ans.NextCue);
+            string cueActions = CueActions(ans.NextCue);
             bool hasCueActions = !string.IsNullOrEmpty(cueActions);
 
             //Answers without actions no need to export
@@ -72,7 +72,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             m_exporter.Write(desc);
         }
 
-        private static string cueAct(CueSelection cues)
+        private static string CueActions(CueSelection cues)
         {
             if (null == cues)
                 return "";
@@ -119,7 +119,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
 
             bool hasContinue = (null != cue.Continue) && (null != cue.Continue.Cues) && (cue.Continue.Cues.Count > 0);
             if (hasContinue)
-                desc += cueAct(cue.Continue);
+                desc += CueActions(cue.Continue);
 
             return desc;
         }
