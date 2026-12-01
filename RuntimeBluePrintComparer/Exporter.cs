@@ -2,10 +2,8 @@
 
 namespace RuntimeBlueprintComparer
 {
-    internal class Exporter
+    internal class Exporter(string filePath)
     {
-        public Exporter(string filePath) { m_fileName = filePath; }
-
         public static string DIR;
 
         public bool OpenFile()
@@ -21,7 +19,6 @@ namespace RuntimeBlueprintComparer
             string filePath = Path.Combine(DIR, m_fileName);
             if (!Directory.Exists(DIR))
                 Directory.CreateDirectory(DIR);
-
 
             try
             {
@@ -51,7 +48,7 @@ namespace RuntimeBlueprintComparer
                 { Logger.Error("Exception: " + e.Message); }
         }
 
-        private string m_fileName = null;
+        private string m_fileName = filePath;
         private StreamWriter m_writer = null;
     }
 }

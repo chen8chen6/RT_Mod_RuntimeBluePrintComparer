@@ -68,70 +68,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 {
                     IncreseIndent();
                     desc += $"{EndLine}{Indent}{i++}: ({ShortenType(component.GetType())})";
-                    if (component is EtudePlayTrigger)
-                    {
-                        var trig = component as EtudePlayTrigger;
-                        if (null != trig?.Conditions && trig.Conditions.HasConditions)
-                            desc += $": {Desc.ConditionsChecker(trig?.Conditions)}";
-                        desc += $"{Desc.ActionList(trig?.Actions)}";
-                    }
-                    else if (component is EtudeCompleteTrigger)
-                    {
-                        var trig = component as EtudeCompleteTrigger;
-                        desc += $"{Desc.ActionList(trig?.Actions)}";
-                    }
-                    else if (component is PartyInventoryTrigger)
-                    {
-                        var trig = component as PartyInventoryTrigger;
-
-                        string onAdd = "";
-                        string onRemove = "";
-                        string itemName = trig.Item?.ToString();
-
-                        IncreseIndent();
-                        if (null != trig.OnAddActions && trig.OnAddActions.HasActions)  //TODO: BPHelper.HasEnoughActions()
-                            onAdd = $"{EndLine}{Indent}OnAdd:{Desc.ActionList(trig.OnAddActions)}";
-
-                        if (null != trig.OnRemoveActions && trig.OnRemoveActions.HasActions)
-                            onRemove = $"{EndLine}{Indent}OnRemove:{Desc.ActionList(trig.OnRemoveActions)}";
-                        DecreseIndent();
-
-                        desc += $" For item: {itemName}{onAdd}{onRemove}";
-                    }
-                    else if (component is EtudeTriggerActionInWarpDelayed)
-                    {
-                        IncreseIndent();
-                        var trig = component as EtudeTriggerActionInWarpDelayed;
-                        desc += $"{EndLine}{Indent}Time to start: {trig.TimeToStart}";
-                        desc += $"{EndLine}{Indent}Trigger Type: {trig.TriggerType}";
-                        desc += $"{EndLine}{Indent}{Desc.ActionList(trig.ActionList)}";
-                        DecreseIndent();
-                    }
-                    else if (component is EtudeBracketUnlockableFlagTrigger flagTrig)
-                    {
-                        IncreseIndent();
-
-                        string flagName = flagTrig.m_Flag.NameSafe();
-                        desc += $" For Flag: {flagName}";
-
-                        if (null != flagTrig?.OnUnlocked && flagTrig.OnUnlocked.HasActions)
-                            desc += $"{EndLine}{Indent}OnUnlocked:{Desc.ActionList(flagTrig.OnUnlocked)}";
-                        if (null != flagTrig?.OnLocked && flagTrig.OnLocked.HasActions)
-                            desc += $"{EndLine}{Indent}OnLocked:{Desc.ActionList(flagTrig.OnLocked)}";
-                        if (null != flagTrig?.OnChanged && flagTrig.OnChanged.HasActions)
-                            desc += $"{EndLine}{Indent}OnChanged:{Desc.ActionList(flagTrig.OnChanged)}";
-                        DecreseIndent();
-                    }
-                    else if (component is DeactivateTrigger deactiveTrig)
-                    {
-                        if (null != deactiveTrig?.Conditions && deactiveTrig.Conditions.HasConditions)
-                            desc += $": {Desc.ConditionsChecker(deactiveTrig?.Conditions)}";
-                        desc += $"{Desc.ActionList(deactiveTrig?.Actions)}";
-                    }
-                    else
-                    {
-                        desc += $"{component.name}";
-                    }
+                    desc += Desc.KM_Component.Get(component);
                     DecreseIndent();
                 }
             }

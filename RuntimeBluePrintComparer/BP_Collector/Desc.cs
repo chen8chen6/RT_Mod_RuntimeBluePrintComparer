@@ -1,7 +1,12 @@
-﻿using Kingmaker.Designers.EventConditionActionSystem.Actions;
+﻿using Kingmaker.AreaLogic.Etudes;
+using Kingmaker.Blueprints;
+using Kingmaker.Designers.EventConditionActionSystem.Actions;
 using Kingmaker.Designers.EventConditionActionSystem.Conditions;
+using Kingmaker.Designers.EventConditionActionSystem.Events;
 using Kingmaker.ElementsSystem;
 using Kingmaker.Localization;
+using Kingmaker.UnitLogic.FactLogic;
+using System.Security.Cryptography;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
@@ -183,6 +188,115 @@ namespace RuntimeBlueprintComparer.BP_Collector
 
                 ConditionsHolder holder = obj.ConditionsHolder?.Get();
                 return ConditionsChecker(holder?.Conditions);
+            }
+        }
+
+        public class KM_Component
+        {
+            public static string Get(BlueprintComponent component)
+            {
+                if (null == component) return "Null Component";
+
+                string desc = "";
+                if (component is EtudePlayTrigger)
+                    desc += EtudePlayTrigger(component as EtudePlayTrigger);
+                else if (component is EtudeCompleteTrigger)
+                    desc += EtudeCompleteTrigger(component as EtudeCompleteTrigger);
+                else if (component is PartyInventoryTrigger)
+                    desc += PartyInventoryTrigger(component as PartyInventoryTrigger);
+                else if (component is EtudeTriggerActionInWarpDelayed)
+                    desc += EtudeTriggerActionInWarpDelayed(component as EtudeTriggerActionInWarpDelayed);
+                else if (component is EtudeBracketUnlockableFlagTrigger)
+                    desc += EtudeBracketUnlockableFlagTrigger(component as EtudeBracketUnlockableFlagTrigger);
+                else if (component is DeactivateTrigger deactiveTrig)
+                    desc += DeactivateTrigger(component as DeactivateTrigger);
+                else
+                    desc += $"{component.name}";
+
+                return desc;
+            }
+
+            private static string EtudePlayTrigger(EtudePlayTrigger trig)
+            {
+                if (null == trig) return "Null EtudePlayTrigger";
+
+                string desc = "";
+                if (null != trig?.Conditions && trig.Conditions.HasConditions)
+                    desc += $": {Desc.ConditionsChecker(trig?.Conditions)}";
+                desc += $"{Desc.ActionList(trig?.Actions)}";
+
+                return desc;
+            }
+
+            private static string EtudeCompleteTrigger(EtudeCompleteTrigger trig)
+            {
+                return null == trig
+                    ? "Null EtudeCompleteTrigger"
+                    : $"{Desc.ActionList(trig?.Actions)}";
+            }
+
+            private static string PartyInventoryTrigger(PartyInventoryTrigger trig)
+            {
+                if (null == trig) return "Null PartyInventoryTrigger";
+
+                string onAdd = "";
+                string onRemove = "";
+                string itemName = trig.Item?.ToString();
+
+                IncreseIndent();
+                if (null != trig.OnAddActions && trig.OnAddActions.HasActions)  //TODO: BPHelper.HasEnoughActions()
+                    onAdd = $"{EndLine}{Indent}OnAdd:{Desc.ActionList(trig.OnAddActions)}";
+
+                if (null != trig.OnRemoveActions && trig.OnRemoveActions.HasActions)
+                    onRemove = $"{EndLine}{Indent}OnRemove:{Desc.ActionList(trig.OnRemoveActions)}";
+                DecreseIndent();
+
+                return $" For item: {itemName}{onAdd}{onRemove}";
+            }
+
+            private static string EtudeTriggerActionInWarpDelayed(EtudeTriggerActionInWarpDelayed trig)
+            {
+                if (null == trig) return "Null EtudeTriggerActionInWarpDelayed";
+
+                string desc = "";
+                IncreseIndent();
+                desc += $"{EndLine}{Indent}Time to start: {trig.TimeToStart}";
+                desc += $"{EndLine}{Indent}Trigger Type: {trig.TriggerType}";
+                desc += $"{EndLine}{Indent}{Desc.ActionList(trig.ActionList)}";
+                DecreseIndent();
+                return desc;
+            }
+
+            private static string EtudeBracketUnlockableFlagTrigger(EtudeBracketUnlockableFlagTrigger trig)
+            {
+                if (null == trig) return "Null EtudeBracketUnlockableFlagTrigger";
+
+                string desc = "";
+                IncreseIndent();
+
+                string flagName = trig.m_Flag.NameSafe();
+                desc += $" For Flag: {flagName}";
+
+                if (null != trig?.OnUnlocked && trig.OnUnlocked.HasActions)
+                    desc += $"{EndLine}{Indent}OnUnlocked:{Desc.ActionList(trig.OnUnlocked)}";
+                if (null != trig?.OnLocked && trig.OnLocked.HasActions)
+                    desc += $"{EndLine}{Indent}OnLocked:{Desc.ActionList(trig.OnLocked)}";
+                if (null != trig?.OnChanged && trig.OnChanged.HasActions)
+                    desc += $"{EndLine}{Indent}OnChanged:{Desc.ActionList(trig.OnChanged)}";
+
+                DecreseIndent();
+                return desc;
+            }
+
+            private static string DeactivateTrigger(DeactivateTrigger trig)
+            {
+                if (null == trig) return "Null DeactivateTrigger";
+
+                string desc = "";
+                if (null != trig?.Conditions && trig.Conditions.HasConditions)
+                    desc += $": {Desc.ConditionsChecker(trig?.Conditions)}";
+                desc += $"{Desc.ActionList(trig?.Actions)}";
+                return desc;
             }
         }
 
