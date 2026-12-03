@@ -1,5 +1,151 @@
 # RT_Mod_RuntimeBluePrintComparer
 
+1. Cache runtime flags/etudes and compare them later. Users can compare current flags/etudes with the cached to find which flags/etudes are changed in game progression.
+2. Export action relative blueprints in a readable format. Make it easier to find "who touched my flag?".
+
+# Introduction
+
+This mod was made to meet the need of my another mod(SkipPuzzle). At that time, it often took me hours to find blueprints relative to a puzzle. That's the reason why I made this mod. By cache/compare blueprints before and after solving puzzle, I could easily find which flags were relative. By searching these flags in exported blueprint lists, it took me minutes, instand of hours, to find blueprints I needed to modify.
+
+If you are a mod author and has similar problem, this mod may be helpful.
+
+If you are not a mod author but is interested in changing game progression whih blueprints, this mod is also a good tool to start.
+
+# UI
+1. Cache:   This button caches the current status of all flags/etudes, s.t. users can compare them later.
+2. Compare: This button compares the current status of flags/etudes with the cached. Comparing Result is displayed in "Result" Area.
+3. All:     This button exports all supported blueprints to local files.
+4. Result:  This button exports Comparing Result to local file.
+5. Open Dir: This button open the exported path with explorer.
+6. Status:	This status bar displays, literally, status.
+7. Result: This area displayes Comparing Result.
+
+# Functions
+1. Cache & Compare: Let's take Rykad Minoris as an example, to show how this mod can help to save all of nobilities, citizens, and the reactor.
+	1. After dealing with the chaos space marine and returning to your flagship. Open the mod page and click "Cache".
+
+	2. In game dialog, choose "Save the reactor" and refuse Heinrix. Open the mod page and click "Compare". The comparing result should be as below: 
+	```
+	----- Flag Changed -----
+	7c180edd0c624659b4284d8b5a2e83a6  NomosLearning_Hope              :   2 -> 3
+	2324adb1a43b4604be331c91efd0b3e7  ShuttlesEvac                    :   3 -> 1
+	
+	----- Etude Changed -----
+	73351feded8f493c8ebf4842ea6ce73d  RaycadCorruptedShip             : (Not Started) -> (Started)
+	c4307a20497e482a8ecc56487bae473f  RaycadReactorSaved              : (Not Started) -> (Started)
+	```
+
+	3. These flags/etudes' names are sort of clear. "ShuttlesEvac" means the num of shuttles left used to evac. It decreases from 3 to 1. If we change it to 3, we will have enough shuttles to evac citizens and nobilities later.
+
+	4. Switch to ToyBox mod. Click "Search 'n Pick" tag. Then search "ShuttlesEvac", or its guid("2324adb1a43b4604be331c91efd0b3e7"). Change its value to 3. Go back to game, and we can choose to save both citizens and nobilities.
+
+	5. We can also find that the game detemines if reactor is saved based on the etude "RaycadReactorSaved". Therefore, if we want to boom Rykad but save the reactor, we only need to boom Rykad in dialog, and set "RaycadReactorSaved" to "Started" with ToyBox.
+
+	* Note: If the result length is over 2048 bytes, the "Result" area only shows part of it. You need to click "Result" button to export it to local file.
+
+2. Export Blueprints: Let's take SkipPuzzle(Navigator's Station - Reagant Mixing) as an example, to explain the usage of this function.
+	1. Click "Cache" before adding any reagant, then click "Compare" after adding. We can find a flag named "RightMixingProgression" changes from 0 to 1.
+
+	2. Open mod page. Click "All" to export all supported blueprints. Click "Open Dir" to open the exported path. Search "RightMixingProgression" inside and we can find 2 relative ActionsHolder:
+
+	```
+	----------  Reagent2Container_Action          ----------
+	Guid: bf38542ad63a4432a4eb959ec86ba55a
+	0: (IncrementFlagValue) Increment unlocked flag value (RightMixingProgression)(1)
+	1: (Conditional) Check (Flag RightMixingProgression value is in range [4;999]),
+		ifTrue:
+		0: (HideMapObject) Show Object from scene Mix
+		1: (HideMapObject) HideObject from scene Reagent1Container_Catalisator
+		2: (HideMapObject) HideObject from scene Reagent2Container_Metall
+		3: (HideMapObject) HideObject from scene Reagent4Container_Blood
+		4: (HideMapObject) HideObject from scene Reagent3Container_Programm
+	
+	----------  Reagent2Container_ActionRemove    ----------
+	Guid: 44660b27c0be4e3180792795de14a840
+	0: (IncrementFlagValue) Increment unlocked flag value (RightMixingProgression)(-1)
+	1: (HideMapObject) HideObject from scene Mix
+	```
+
+	3. They work as the pseudo code below:
+
+	```C
+	//Add reagent to container
+	void Reagent2Container_Action()
+	{
+		++RightMixingProgression;
+		if ( 4 <= RightMixingProgression && RightMixingProgression <= 999)
+		{
+			//In fact, It shows/hides the "Interact" button of these objects
+			ShowObject(Mix);
+			HideObject(Catalisator, Metall, Blood, Programm);
+		}
+	}
+	
+	//Remove reagant from container
+	void Reagent2Container_ActionRemove()
+	{
+		--RightMixingProgression;
+		HideObject(Mix);
+	}
+	```
+	
+	4. The ActionsHolders above happens in game as "Players add 4 reagants to containers. 'Add reagant' buttons disappear. 'Mix' button appears".
+
+	5. So who controls the mixing result? There are 3 methods to find it:
+		1. According to names of the ActionsHolders above, assume that relative blueprints has similar names. Search "Reagent2".
+		2. The names of some objects in the ActionsHolders above are quite unique, and may appear in relative blueprints. Search "Reagent1Container_Catalisator".
+		3. Relative blueprints may appear close to each other in exported list. Just look around.
+
+	6. No matter which method we use, it leads us to a ActionsHolder named "Reagent2MixRight_CheckPassedActions":
+
+	```
+	----------  Reagent2MixRight_CheckPassedActions               ----------
+	Guid: 2525cfc3d08247d0a4534ee4336f0dba
+	0: (Conditional) Check (Item First item from Reagent1Container_Catalisator blueprint is Ingridient1) and (Item First item from Reagent2Container_Metall blueprint is Ingridien_AdamantiumDust) and (Item First item from Reagent4Container_Blood blueprint is StrangeFlesh) and (Item First item from Reagent3Container_Programm blueprint is Programm1),
+		ifTrue:
+		0: (PlayCutscene) Play scene MutantBloodLoot
+		ifFalse:
+		0: (Conditional) Check (Item First item from Reagent1Container_Catalisator blueprint is Ingridient2) and (Item First item from Reagent2Container_Metall blueprint is Ingridien_CrystallDust) and (Item First item from Reagent4Container_Blood blueprint is MutantFlesh) and (Item First item from Reagent3Container_Programm blueprint is Programm3),
+			ifTrue:
+			0: (PlayCutscene) Play scene WierdLoot
+			ifFalse:
+			0: (PlayCutscene) Play scene MachineBlowUp
+	1: (HideMapObject) HideObject from scene Mix
+	```
+
+	7. It works as the pseudo code below:
+
+	```C
+	//Click "Mix" button
+	void Reagent2MixRight_CheckPassedActions()
+	{
+		if (IsCombination_1())
+			PlayScene(MutantBloodLoot);
+		else if (IsCombination_2())
+			PlayScene(WierdLoot);
+		else
+			PlayScene(MachineBlowUp);
+		HideObject(Mix);
+	}
+	```
+
+	8. We can find out that this is the ActionsHolder we are looking for. It checks reagant combination and detemine if we should get reward.
+
+	9. We can skip this puzzle by changing the progression to "Get both rewards by interacting with any reagant device."
+	
+	```C
+	//Add reagent to container
+	void Reagent2Container_Action()
+	{
+		PlayScene(MutantBloodLoot);
+		PlayScene(WierdLoot);
+	}
+	```
+
+	10. There are some more situations we should consider, but the final code is here: https://github.com/chen8chen6/RT_Mod_SkipPuzzle/blob/main/SkipPuzzle/MainCampaign/EuracV.cs
+
+	* Note: If you change a lot of blueprints in your mod, but do not like checking them one by one in ToyBox, you can check them in exported files.
+
 # Installation:
 
 Method 1:
@@ -22,7 +168,8 @@ Method 2:
 All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mods/1]
 
 # RT_Mod_RuntimeBluePrintComparer
-1. 缓存任意时刻的flag/etude快照, 与当前状态对比, 指出哪些flag/etude在游戏流程中被改动.
+
+1. 缓存任意时刻的flag/etude状态, 供之后做对比, 指出哪些flag/etude在游戏流程中被改动.
 2. 以可读性较高的方式导出动作相关的蓝图列表, 方便查询"谁动了我的flag?".
 
 # 简介
@@ -33,7 +180,13 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 即使你不是Mod作者, 但对通过蓝图修改游戏流程有兴趣, 那这个Mod也能有帮助.
 
 # 界面
-	[img]各按钮用途
+1. Cache:   该按钮将当前Flag/Etude状态缓存下来, 供之后对比.
+2. Compare: 该按钮将当前Flag/Etude与缓存进行对比, 并将结果显示在Result区域.
+3. All:     该按钮将支持的蓝图导出到本地文件.
+4. Result:  该按钮将对比结果导出到本地文件.
+5. Open Dir: 该按钮打开导出目录.
+6. Status:	该状态栏显示命令执行状态.
+7. Compare Result: 该区域显示对比结果.
 
 # 功能
 1. 缓存 & 对比: 以小莱卡德撤离为例, 这里解释下如何通过修改相关flag, 同时救下贵族, 平民, 以及反应堆
@@ -52,13 +205,13 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 
 	3. 这几个flag/etude的命名还算清晰. ShuttlesEvac表示用于撤离的穿梭机数量从3下降到了1. 把它从1改回3, 接下来我们就有足够的穿梭机来撤离平民和贵族了.
 
-	4. 打开ToyBox, 选择 "Search 'n Pick" 功能, 在搜索栏中输入 "ShuttlesEvac", 或者它的guid("2324adb1a43b4604be331c91efd0b3e7"), 把数量重新改到3[Img-toyBox], 再选择 "拯救平民" 和 "拯救贵族" 时, 就不会提示穿梭机不足了.
+	4. 打开ToyBox, 选择 "Search 'n Pick" 功能, 在搜索栏中输入 "ShuttlesEvac", 或者它的guid("2324adb1a43b4604be331c91efd0b3e7"), 把数量重新改到3, 再选择 "拯救平民" 和 "拯救贵族" 时, 就不会提示穿梭机不足了.
 
 	5. 从上面的对比结果, 我们也可以看出游戏通过 "RaycadReactorSaved" 这个etude来记录反应堆是否撤离. 所以想炸球又想保留反应堆的话, 在对话选择炸球后, 用ToyBox把RaycadReactorSaved设为Started就好.
 
 	* 注: 如果对比结果太长, Mod界面不会完全显示, 需要选择 "Result" 导出到本地文件查看.
 
-2. 导出: 以跳过导航者星站的试剂混合谜题为例, 这里解释下该功能的用途
+2. 导出蓝图: 以跳过导航者星站的试剂混合谜题为例, 这里解释下该功能的用途
 	1. 在投入原料前点击"Cache", 然后在投入原料后点击"Compare", 就能发现一个叫 "RightMixingProgression" 的 flag 从 0 变成了 1.
 
 	2. 打开Mod界面, 选择 "All" 导出所有受支持的蓝图, 点击 "Open Dir"打开导出目录. 在其中搜索 "RightMixingProgression", 可以找到2个相关的ActionsHolder.
@@ -109,7 +262,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 	5. 那混和结果又是在哪里控制的呢? 有3种搜索方案:
 		1. 根据已发现的ActionsHolder名称, 猜测该谜题相关的蓝图有类似的名称, 搜索"Reagent2"
 		2. 新引入的变量中, 有些名称较有辨识性, 搜索"Reagent1Container_Catalisator"
-		3. 同一谜题的蓝图都是连续生成并加入的. 在该ActionsHolder前后文本直接找找
+		3. 同一谜题的蓝图会在导出列表里集中出现. 在该ActionsHolder前后文本直接找找
 
 	6. 无论采用哪种方案, 最终都会把我们引向一个叫"Reagent2MixRight_CheckPassedActions"的ActionsHolder:
 
