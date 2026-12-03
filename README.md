@@ -188,7 +188,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 
 # 界面
 ![UI image](https://github.com/chen8chen6/RT_Mod_RuntimeBluePrintComparer/raw/main/Image/UI.jpg)
-|Element      |Description  |
+|元素          |描述          |
 |:------------|-------------|
 |1. Cache|该按钮将当前Flag/Etude状态缓存下来, 供之后对比.|
 |2. Compare|该按钮将当前Flag/Etude与缓存进行对比, 并将结果显示在Result区域.|
@@ -199,7 +199,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 |7. Compare Result|该区域显示对比结果.|
 
 # 功能
-1. 缓存 & 对比: 以小莱卡德撤离为例, 这里解释下如何通过修改相关flag, 同时救下贵族, 平民, 以及反应堆
+1. 缓存 & 对比: 以小莱卡德撤离为例, 这里解释下如何通过修改相关flag, 同时救下贵族, 平民, 以及反应堆.
 	1. 游戏流程推进到小莱卡德撤离, 打开Mod界面, 选择 "Cache" 缓存当前flag/etude
 
 	2. 游戏中选择"拯救反应堆", 这时打开Mod界面,选择 "Compare" 得到如下对比结果:
