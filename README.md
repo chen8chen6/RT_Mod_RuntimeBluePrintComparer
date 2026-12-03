@@ -38,6 +38,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 # 功能
 1. 缓存 & 对比: 以小莱卡德撤离为例, 这里解释下如何通过修改相关flag, 同时救下贵族, 平民, 以及反应堆
 	1. 游戏流程推进到小莱卡德撤离, 打开Mod界面, 选择 "Cache" 缓存当前flag/etude
+
 	2. 游戏中选择"拯救反应堆", 这时打开Mod界面,选择 "Compare" 得到如下对比结果:
 	```
 	----- Flag Changed -----
@@ -50,12 +51,16 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 	```
 
 	3. 这几个flag/etude的命名还算清晰. ShuttlesEvac表示用于撤离的穿梭机数量从3下降到了1. 把它从1改回3, 接下来我们就有足够的穿梭机来撤离平民和贵族了.
+
 	4. 打开ToyBox, 选择 "Search 'n Pick" 功能, 在搜索栏中输入 "ShuttlesEvac", 或者它的guid("2324adb1a43b4604be331c91efd0b3e7"), 把数量重新改到3[Img-toyBox], 再选择 "拯救平民" 和 "拯救贵族" 时, 就不会提示穿梭机不足了.
+
 	5. 从上面的对比结果, 我们也可以看出游戏通过 "RaycadReactorSaved" 这个etude来记录反应堆是否撤离. 所以想炸球又想保留反应堆的话, 在对话选择炸球后, 用ToyBox把RaycadReactorSaved设为Started就好.
+
 	* 注: 如果对比结果太长, Mod界面不会完全显示, 需要选择 "Result" 导出到本地文件查看.
 
 2. 导出: 以跳过导航者星站的试剂混合谜题为例, 这里解释下该功能的用途
 	1. 在投入原料前点击"Cache", 然后在投入原料后点击"Compare", 就能发现一个叫 "RightMixingProgression" 的 flag 从 0 变成了 1.
+
 	2. 打开Mod界面, 选择 "All" 导出所有受支持的蓝图, 点击 "Open Dir"打开导出目录. 在其中搜索 "RightMixingProgression", 可以找到2个相关的ActionsHolder.
 
 	```
@@ -78,7 +83,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 
 	3. 把它转换成容易理解的伪代码, 即为
 
-```C
+	```C
 	//对应将原料投入容器
 	void Reagent2Container_Action()
 	{
@@ -97,15 +102,18 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 		--RightMixingProgression;
 		HideObject(Mix);
 	}
-```
+	```
 	
 	4. 上面2个ActionsHolder就对应着"玩家将4种原料投入容器, '投料'按钮消失, '混合'按钮出现"的流程. 
+
 	5. 那混和结果又是在哪里控制的呢? 有3种搜索方案:
 		1. 根据已发现的ActionsHolder名称, 猜测该谜题相关的蓝图有类似的名称, 搜索"Reagent2"
 		2. 新引入的变量中, 有些名称较有辨识性, 搜索"Reagent1Container_Catalisator"
 		3. 同一谜题的蓝图都是连续生成并加入的. 在该ActionsHolder前后文本直接找找
+
 	6. 无论采用哪种方案, 最终都会把我们引向一个叫"Reagent2MixRight_CheckPassedActions"的ActionsHolder:
-	
+
+	```
 	----------  Reagent2MixRight_CheckPassedActions               ----------
 	Guid: 2525cfc3d08247d0a4534ee4336f0dba
 	0: (Conditional) Check (Item First item from Reagent1Container_Catalisator blueprint is Ingridient1) and (Item First item from Reagent2Container_Metall blueprint is Ingridien_AdamantiumDust) and (Item First item from Reagent4Container_Blood blueprint is StrangeFlesh) and (Item First item from Reagent3Container_Programm blueprint is Programm1),
@@ -118,10 +126,11 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 			ifFalse:
 			0: (PlayCutscene) Play scene MachineBlowUp
 	1: (HideMapObject) HideObject from scene Mix
+	```
 
 	7. 同样, 把它转换成容易理解的伪代码:
 
-```C
+	```C
 	//对应点击"合成"按钮
 	void Reagent2MixRight_CheckPassedActions()
 	{
@@ -133,20 +142,23 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 			PlayScene(MachineBlowUp);
 		HideObject(Mix);
 	}
-```
+	```
 
 	8. 可以看出, 这个ActionsHolder负责检测原料组合, 并决定合成结果.
+
 	9. 要跳过这个谜题的话, 我们可以将流程修改为: "投入任意原料后, 直接获取两种合成试剂", 即:
 	
-```C
+	```C
 	//对应将原料投入容器
 	void Reagent2Container_Action()
 	{
 		PlayScene(MutantBloodLoot);
 		PlayScene(WierdLoot);
 	}
-```
+	```
+
 	10. 实际情况需要考虑到两个Scene同时播放会有运镜异常, 以及防止重复获取奖励, 最终代码见: https://github.com/chen8chen6/RT_Mod_SkipPuzzle/blob/main/SkipPuzzle/MainCampaign/EuracV.cs
+
 	* 注: 如果你修改了一堆蓝图, 又不想在ToyBox挨个检查, 也可以通过导出列表的方式简化复核流程.
 
 # 安装:
