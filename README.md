@@ -14,15 +14,15 @@ If you are a mod author and has similar problem, this mod may help you, as it he
 If you are not a mod author but is interested in changing game progression with blueprints, this mod is also a good tool to start.
 
 # UI
-|Element     |Description |
-|:-----------|------------|
-|1. Cache:   |This button caches current status of all flags/etudes, s.t. users can compare them later. |
-|2. Compare: |This button compares current status of flags/etudes with the cached. Comparing Result is displayed in "Result" Area. |
-|3. All:     |This button exports all supported blueprints to local files. |
-|4. Result:  |This button exports Comparing Result to local file. |
+|Element      |Description  |
+|:------------|-------------|
+|1. Cache:|This button caches current status of all flags/etudes, s.t. users can compare them later. |
+|2. Compare:|This button compares current status of flags/etudes with the cached. Comparing Result is displayed in "Result" Area. |
+|3. All:|This button exports all supported blueprints to local files. |
+|4. Result:|This button exports Comparing Result to local file. |
 |5. Open Dir:|This button open the exported path with explorer. |
-|6. Status:	 |This status bar displays, literally, status. |
-|7. Result:  |This area displayes Comparing Result. |
+|6. Status:|This status bar displays, literally, status. |
+|7. Result:|This area displayes Comparing Result. |
 
 # Functions
 1. Cache & Compare: Let's take Rykad Minoris as an example, to show how this mod can help to save all of nobilities, citizens, and the reactor.
