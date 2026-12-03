@@ -14,15 +14,16 @@ If you are a mod author and has similar problem, this mod may help you, as it he
 If you are not a mod author but is interested in changing game progression with blueprints, this mod is also a good tool to start.
 
 # UI
+![UI image](https://github.com/chen8chen6/RT_Mod_RuntimeBluePrintComparer/raw/main/Image/UI.jpg)
 |Element      |Description  |
 |:------------|-------------|
-|1. Cache:|This button caches current status of all flags/etudes, s.t. users can compare them later. |
-|2. Compare:|This button compares current status of flags/etudes with the cached. Comparing Result is displayed in "Result" Area. |
-|3. All:|This button exports all supported blueprints to local files. |
-|4. Result:|This button exports Comparing Result to local file. |
-|5. Open Dir:|This button open the exported path with explorer. |
-|6. Status:|This status bar displays, literally, status. |
-|7. Result:|This area displayes Comparing Result. |
+|1. Cache|This button caches current status of all flags/etudes, s.t. users can compare them later. |
+|2. Compare|This button compares current status of flags/etudes with the cached. Comparing Result is displayed in "Result" Area. |
+|3. All|This button exports all supported blueprints to local files. |
+|4. Result|This button exports Comparing Result to local file. |
+|5. Open Dir|This button open the exported path with explorer. |
+|6. Status|This status bar displays, literally, status. |
+|7. Result|This area displayes Comparing Result. |
 
 # Functions
 1. Cache & Compare: Let's take Rykad Minoris as an example, to show how this mod can help to save all of nobilities, citizens, and the reactor.
@@ -186,13 +187,16 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 即使你不是Mod作者, 但对通过蓝图修改游戏流程有兴趣, 那这个Mod也能有帮助.
 
 # 界面
-1. Cache:   该按钮将当前Flag/Etude状态缓存下来, 供之后对比.
-2. Compare: 该按钮将当前Flag/Etude与缓存进行对比, 并将结果显示在Result区域.
-3. All:     该按钮将支持的蓝图导出到本地文件.
-4. Result:  该按钮将对比结果导出到本地文件.
-5. Open Dir: 该按钮打开导出目录.
-6. Status:	该状态栏显示命令执行状态.
-7. Compare Result: 该区域显示对比结果.
+![UI image](https://github.com/chen8chen6/RT_Mod_RuntimeBluePrintComparer/raw/main/Image/UI.jpg)
+|Element      |Description  |
+|:------------|-------------|
+|1. Cache|该按钮将当前Flag/Etude状态缓存下来, 供之后对比.|
+|2. Compare|该按钮将当前Flag/Etude与缓存进行对比, 并将结果显示在Result区域.|
+|3. All|该按钮将支持的蓝图导出到本地文件.|
+|4. Result|该按钮将对比结果导出到本地文件.|
+|5. Open Dir|该按钮打开导出目录.|
+|6. Status|该状态栏显示命令执行状态.|
+|7. Compare Result|该区域显示对比结果.|
 
 # 功能
 1. 缓存 & 对比: 以小莱卡德撤离为例, 这里解释下如何通过修改相关flag, 同时救下贵族, 平民, 以及反应堆
