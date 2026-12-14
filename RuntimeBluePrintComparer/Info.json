@@ -2,7 +2,7 @@
   "Id": "RuntimeBlueprintComparer",
   "DisplayName": "Runtime Blueprint Comparer",
   "Author": "chen8chen6",
-  "Version": "0.0.1",
+  "Version": "1.0.0",
   "ManagerVersion": "0.25.0",
   "Requirements": [],
   "AssemblyName": "RuntimeBlueprintComparer.dll",

@@ -44,14 +44,6 @@ namespace RuntimeBlueprintComparer.BP_Collector
             return txt;
         }
 
-        public static string ShortenType(Type t)
-        {
-            return t?.Name;
-            //string res = t.ToString();
-            //int idxLastComma = res.LastIndexOf('.');
-            //return -1 == idxLastComma ? res : res.Substring(idxLastComma + 1);
-        }
-
         public class KM_GameAction
         {
             public static string Get(GameAction act)
@@ -292,9 +284,9 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 if (null == trig) return "Null DeactivateTrigger";
 
                 string desc = "";
-                if (null != trig?.Conditions && trig.Conditions.HasConditions)
-                    desc += $": {Desc.ConditionsChecker(trig?.Conditions)}";
-                desc += $"{Desc.ActionList(trig?.Actions)}";
+                if (null != trig.Conditions && trig.Conditions.HasConditions)
+                    desc += $": {Desc.ConditionsChecker(trig.Conditions)}";
+                desc += $"{Desc.ActionList(trig.Actions)}";
                 return desc;
             }
         }
@@ -313,7 +305,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
             IncreseIndent();
             foreach (GameAction? act in al.Actions)
             {
-                desc += $"{EndLine}{Indent}{i++}: ({ShortenType(act?.GetType())}) {Desc.KM_GameAction.Get(act)}";
+                desc += $"{EndLine}{Indent}{i++}: ({act?.GetType()?.Name}) {Desc.KM_GameAction.Get(act)}";
             }
             DecreseIndent();
             return desc;

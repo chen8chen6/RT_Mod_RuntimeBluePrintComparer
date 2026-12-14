@@ -2,8 +2,6 @@
 using Kingmaker.AreaLogic.Etudes;
 using Kingmaker.Blueprints;
 using Kingmaker.Cheats;
-using Kingmaker.Designers.EventConditionActionSystem.Events;
-using Kingmaker.UnitLogic.FactLogic;
 
 namespace RuntimeBlueprintComparer.BP_Collector
 {
@@ -67,7 +65,7 @@ namespace RuntimeBlueprintComparer.BP_Collector
                 foreach (var component in etude.Components)
                 {
                     IncreseIndent();
-                    desc += $"{EndLine}{Indent}{i++}: ({ShortenType(component.GetType())})";
+                    desc += $"{EndLine}{Indent}{i++}: ({component.GetType().Name})";
                     desc += Desc.KM_Component.Get(component);
                     DecreseIndent();
                 }

@@ -38,6 +38,5 @@ namespace RuntimeBlueprintComparer.BP_Collector
         protected static void IncreseIndent() { Desc.IncreseIndent(); }
         protected static void DecreseIndent() { Desc.DecreseIndent(); }
         protected static string PadStr(string str) { return Desc.PadStr(str); }
-        protected static string ShortenType(Type t) { return Desc.ShortenType(t); }
     }
 }

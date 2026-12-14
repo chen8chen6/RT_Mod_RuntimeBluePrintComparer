@@ -1,17 +1,15 @@
 # RT_Mod_RuntimeBluePrintComparer
 
-1. Cache runtime flags/etudes and compare them later. Users can compare current flags/etudes with the cached to find which flags/etudes are changed in game progression.
-2. Export action relative blueprints in a readable format. Make it easier to find "who touched my flag?".
+1. Cache runtime flags/etudes and compare them later to find those flags/etudes changed in game progression.
+2. Export blueprints relative to actions in a readable format. Make it easier to find "who touched my flag?".
 
 # Introduction
 
-This mod was made to meet the need of my another mod(SkipPuzzle). At that time, it often took me hours to find blueprints relative to a puzzle.
+This mod was made to meet the need of my another mod(SkipPuzzle[https://github.com/chen8chen6/RT_Mod_SkipPuzzle]). By caching and comparing blueprints before/after solving a puzzle, I could easily find relative flags. By searching these flags in exported lists, it took me minutes, instand of hours, to find blueprints I needed to modify.
 
-That's the reason why I made this mod. By cache/compare blueprints before and after solving puzzle, I could easily find relative flags. By searching these flags in exported blueprint lists, it took me minutes, instand of hours, to find blueprints I needed to modify.
+If you are a mod author and has similar problem, this mod may help you, as it helped me.
 
-If you are a mod author and has similar problem, this mod may help you, as it helps me.
-
-If you are not a mod author but is interested in changing game progression with blueprints, this mod is also a good tool to start.
+If you are not a mod author but are interested in hacking game progression with blueprints, this mod is also a good tool to start.
 
 # UI
 ![UI image](https://github.com/chen8chen6/RT_Mod_RuntimeBluePrintComparer/raw/main/Image/UI.jpg)
@@ -21,15 +19,15 @@ If you are not a mod author but is interested in changing game progression with 
 |2. Compare|This button compares current status of flags/etudes with the cached. Comparing Result is displayed in "Result" Area. |
 |3. All|This button exports all supported blueprints to local files. |
 |4. Result|This button exports Comparing Result to local file. |
-|5. Open Dir|This button open the exported path with explorer. |
+|5. Open Dir|This button opens the exported path with explorer. |
 |6. Status|This status bar displays, literally, status. |
 |7. Result|This area displayes Comparing Result. |
 
 # Functions
-1. Cache & Compare: Let's take Rykad Minoris as an example, to show how this mod can help to save all of nobilities, citizens, and the reactor.
+1. Cache & Compare: Find the flag of the shuttle num in Rykad Minoris and save all of nobilities, citizens, and the reactor.
 	1. After dealing with the chaos space marine and returning to your flagship. Open the mod page and click "Cache".
 
-	2. In game dialog, choose "Save the reactor" and refuse Heinrix. Open the mod page and click "Compare". The comparing result should be as below: 
+	2. In game dialog, choose "Save the reactor" and refuse Heinrix. Open the mod page and click "Compare". The result should be as below: 
 	```
 	----- Flag Changed -----
 	7c180edd0c624659b4284d8b5a2e83a6  NomosLearning_Hope              :   2 -> 3
@@ -40,18 +38,18 @@ If you are not a mod author but is interested in changing game progression with 
 	c4307a20497e482a8ecc56487bae473f  RaycadReactorSaved              : (Not Started) -> (Started)
 	```
 
-	3. These flags/etudes' names are sort of clear. "ShuttlesEvac" means the num of shuttles left used to evac. It decreases from 3 to 1. If we change it back to 3, we will have enough shuttles to evac citizens and nobilities later.
+	3. Luckily these names are quite clear. "ShuttlesEvac" means the num of shuttles left used to evac. It decreases from 3 to 1. If we change it back to 3, we will have enough shuttles to evac citizens and nobilities later.
 
 	4. Switch to ToyBox mod. Click "Search 'n Pick" tag. Then search "ShuttlesEvac", or its guid("2324adb1a43b4604be331c91efd0b3e7"). Change its value to 3. Go back to game, and we can choose to save both citizens and nobilities.
 
-	5. We can also find that the game detemines if reactor is saved based on the etude "RaycadReactorSaved". Therefore, if we want to boom Rykad but save the reactor, we only need to boom Rykad in dialog, and set "RaycadReactorSaved" to "Started" with ToyBox.
+	5. The comparing result also shows the game records if reactor is saved with etude "RaycadReactorSaved". Therefore, if we want to boom Rykad but save the reactor, we can boom Rykad in dialog, and set "RaycadReactorSaved" to "Started" with ToyBox.
 
-	* Note: If the result length is over 2048 bytes, the "Result" area only shows part of it. You need to click "Result" button to export it to local file.
+	* Note: If the result length is over 2048 bytes, this text area only shows part of it. You can click "Result" button to export it to local file.
 
-2. Export Blueprints: Let's take SkipPuzzle(Navigator's Station - Reagant Mixing) as an example, to explain the usage of this function.
-	1. Click "Cache" before adding any reagant, then click "Compare" after adding. We can find a flag named "RightMixingProgression" changes from 0 to 1.
+2. Export Blueprints: Search blueprints relative to a puzzle(Navigator's Station - Reagent Mixing) in exported list and find a method to skip this puzzle.
+	1. Click "Cache" before adding any reagent, then click "Compare" after adding. We can find a flag named "RightMixingProgression" changes from 0 to 1.
 
-	2. Open mod page. Click "All" to export all supported blueprints. Click "Open Dir" to open the exported path. Search "RightMixingProgression" inside and we can find 2 relative ActionsHolder:
+	2. Open mod page. Click "All" to export all supported blueprints. Click "Open Dir" to open the exported path. Search "RightMixingProgression" inside and we can find 2 relative ActionsHolders:
 
 	```
 	----------  Reagent2Container_Action          ----------
@@ -86,7 +84,7 @@ If you are not a mod author but is interested in changing game progression with 
 		}
 	}
 	
-	//Remove reagant from container
+	//Remove reagent from container
 	void Reagent2Container_ActionRemove()
 	{
 		--RightMixingProgression;
@@ -94,7 +92,7 @@ If you are not a mod author but is interested in changing game progression with 
 	}
 	```
 	
-	4. The ActionsHolders above happens in game as "Players add 4 reagants to containers. 'Add reagant' buttons disappear. 'Mix' button appears".
+	4. The ActionsHolders above are triggered in game as "Players add 4 reagents to containers. 'Add reagent' buttons disappear. 'Mix' button appears".
 
 	5. So who controls the mixing result? There are 3 methods to find it:
 		1. According to names of the ActionsHolders above, assume that relative blueprints has similar names. Search "Reagent2".
@@ -134,9 +132,11 @@ If you are not a mod author but is interested in changing game progression with 
 	}
 	```
 
-	8. We can find out that this is the ActionsHolder we are looking for. It checks reagant combination and detemines if we should get our reward.
+	8. This is the ActionsHolder we are looking for. It checks reagent combination and detemines if we should get our reward.
 
-	9. We can skip this puzzle by changing the progression to "Get both rewards by interacting with any reagant device."
+	9. "MutantBloodLoot" and "WierdLoot" are 2 playable cutscenes. Search them in toybox. Click "play", and we can get our rewards without mixing reagents.
+
+	10. We can also made a mod to skip this puzzle by changing the progression to "Get both rewards by interacting with any reagent device", as below.
 	
 	```C
 	//Add reagent to container
@@ -147,7 +147,7 @@ If you are not a mod author but is interested in changing game progression with 
 	}
 	```
 
-	10. There are some other situations we should consider, and the final code is here: https://github.com/chen8chen6/RT_Mod_SkipPuzzle/blob/main/SkipPuzzle/MainCampaign/EuracV.cs
+	11. There are some other situations we should consider, and the final code is here: https://github.com/chen8chen6/RT_Mod_SkipPuzzle/blob/main/SkipPuzzle/MainCampaign/EuracV.cs
 
 	* Note: If you change a lot of blueprints in your mod, but do not like checking them one by one in ToyBox, you can check them in exported files.
 
@@ -178,7 +178,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 2. 以可读性较高的方式导出动作相关的蓝图列表, 方便查询"谁动了我的flag?".
 
 # 简介
-这个Mod诞生自我的另一个Mod(SkipPuzzle). 当时, 我在寻找谜题相关的蓝图时, 常常要花几个小时猜测关键词搜索, 运气不好时甚至要遍历所有ActionsHolder.
+这个Mod诞生自我的另一个Mod(SkipPuzzle[https://github.com/chen8chen6/RT_Mod_SkipPuzzle]). 当时, 我在寻找谜题相关的蓝图时, 常常要花几个小时猜测关键词搜索, 运气不好时甚至要遍历所有ActionsHolder.
 
 于是我做出了这个mod, 通过缓存并对比解谜前后的蓝图缓存, 马上就可以知道相关的flag有哪些, 再把找到的flag放到导出的动作列表里一搜索, 立刻就能知道控制这些flag的actionsHolder有哪些. 通过这种方式, 原本耗费几个小时的工作, 现在缩减到了只要几分钟.
 
@@ -199,7 +199,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 |7. Compare Result|该区域显示对比结果.|
 
 # 功能
-1. 缓存 & 对比: 以小莱卡德撤离为例, 这里解释下如何通过修改相关flag, 同时救下贵族, 平民, 以及反应堆.
+1. 缓存 & 对比: 找到储存小莱卡德穿梭机数量的flag, 同时救下贵族, 平民, 以及反应堆.
 	1. 游戏流程推进到小莱卡德撤离, 打开Mod界面, 选择 "Cache" 缓存当前flag/etude
 
 	2. 游戏中选择"拯救反应堆", 这时打开Mod界面,选择 "Compare" 得到如下对比结果:
@@ -221,7 +221,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 
 	* 注: 如果对比结果太长, Mod界面不会完全显示, 需要点击 "Result" 按钮导出到本地文件查看.
 
-2. 导出蓝图: 以跳过导航者星站的试剂混合谜题为例, 这里解释下该功能的用途.
+2. 导出蓝图: 在导出文件里搜索谜题(导航者星站 - 试剂混合)相关的蓝图, 想办法跳过该谜题.
 	1. 在投入原料前点击"Cache", 然后在投入原料后点击"Compare", 就能发现一个叫 "RightMixingProgression" 的 flag 从 0 变成了 1.
 
 	2. 打开Mod界面, 选择 "All" 导出所有受支持的蓝图, 点击 "Open Dir" 打开导出目录. 在其中搜索 "RightMixingProgression", 可以找到2个相关的ActionsHolder.
@@ -309,7 +309,9 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 
 	8. 可以看出, 这个ActionsHolder负责检测原料组合, 并决定合成结果.
 
-	9. 要跳过这个谜题的话, 我们可以将流程修改为: "投入任意原料后, 直接获取两种合成试剂", 即:
+	9. "MutantBloodLoot" 和 "WierdLoot" 是2个可播放的cutscene. 用Toybox找到它们然后点击 "Play". 原本在场景隐藏的合成药剂就直接出现了.
+
+	10. 要制作mod跳过这个谜题的话, 我们可以将流程修改为: "投入任意原料后, 直接获取两种合成试剂", 即:
 	
 	```C
 	//对应将原料投入容器
@@ -320,7 +322,7 @@ All contributers of ToyBox[https://www.nexusmods.com/warhammer40kroguetrader/mod
 	}
 	```
 
-	10. 实际情况需要考虑到两个Scene同时播放会有运镜异常, 以及防止重复获取奖励, 最终代码见: https://github.com/chen8chen6/RT_Mod_SkipPuzzle/blob/main/SkipPuzzle/MainCampaign/EuracV.cs
+	11. 实际情况需要考虑到两个Scene同时播放会有运镜异常, 以及防止重复获取奖励, 最终代码见: https://github.com/chen8chen6/RT_Mod_SkipPuzzle/blob/main/SkipPuzzle/MainCampaign/EuracV.cs
 
 	* 注: 如果你修改了一堆蓝图, 又不想在ToyBox挨个检查, 也可以通过导出列表的方式简化复核流程.
 
